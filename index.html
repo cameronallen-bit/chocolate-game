@@ -373,22 +373,20 @@ body.control-mode .wrap{max-width:920px}
 .screen-links .linkline{font-size:13px;text-align:left;background:var(--surface);border-radius:12px;padding:10px 12px}
 
 /* ---------- bonus poll + final fan favorite ---------- */
-.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{
+.favorites-wrap,.leaderboard-card,.champion-card{
   background:rgba(255,255,255,.94);border:1px solid rgba(223,231,236,.92);border-radius:28px;
   padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);
 }
-.bonus-card{margin:14px 0 18px;text-align:left}
-.bonus-card .display{font-size:clamp(1.65rem,6vw,2.7rem);margin-bottom:8px}
-.bonus-prompt{color:var(--muted);font-weight:700;margin-top:6px}
-.bonus-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px}
+.bonus-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px;margin:10px 0 4px}
 .bonus-choice{
-  min-height:54px;border:2px solid transparent;border-radius:16px;background:var(--surface);
-  color:var(--slate);font-weight:900;font-size:14.5px;padding:12px 14px;text-align:left;
+  min-height:44px;border:2px solid transparent;border-radius:14px;background:var(--surface);
+  color:var(--slate);font-weight:900;font-size:13px;padding:9px 11px;text-align:left;
   box-shadow:none;transition:transform .15s ease,border-color .15s ease,background .15s ease,opacity .15s ease;
 }
 .bonus-choice:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(207,87,54,.55);background:#fff}
 .bonus-choice.selected{background:var(--cream);border-color:var(--orange);color:var(--cocoa);box-shadow:0 8px 18px rgba(207,87,54,.16)}
-.bonus-countline{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 12px}
+.bonus-countline{font-size:11.5px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:6px 0 10px}
+.candy-pick label{margin-bottom:2px}
 .favorites-wrap{margin:22px 0;text-align:left;overflow:hidden;position:relative;background:linear-gradient(180deg,#fff 0%,#fbf7f2 100%)}
 .favorites-wrap::before{content:"";position:absolute;right:-80px;top:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(207,87,54,.16),transparent 68%);pointer-events:none}
 .favorites-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;position:relative;z-index:1}
@@ -411,8 +409,7 @@ body.control-mode .wrap{max-width:920px}
 .fav-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--cocoa-mid));transition:width .55s ease}
 .fav-count{font-weight:900;color:var(--muted);font-size:13px;text-align:right}
 .favorites-empty{background:var(--cream);border:1px dashed var(--cocoa-mid);border-radius:18px;padding:16px;font-weight:800;color:var(--cocoa);position:relative;z-index:1}
-.display-mode .favorites-wrap{max-width:1000px;margin:24px auto;text-align:left}.display-mode .bonus-card{max-width:1000px;margin:18px auto;text-align:center}.display-mode .bonus-card .bonus-prompt{text-align:center}
-@media(min-width:620px){.bonus-grid{grid-template-columns:repeat(4,1fr)}}
+.display-mode .favorites-wrap{max-width:1000px;margin:24px auto;text-align:left}
 
 @media(min-width:780px){
   .share-grid{grid-template-columns:minmax(280px,360px) 1fr}
@@ -438,9 +435,9 @@ body.control-mode .wrap{max-width:920px}
 .display-mode .finalwrap.leaderboard-page{max-width:1120px}.display-mode .results-grid{grid-template-columns:minmax(300px,.95fr) minmax(360px,1.05fr);align-items:start}.display-mode .champion-card,.display-mode .leaderboard-card{padding:30px}.display-mode .clean-board .brow{padding:15px 16px}.display-mode .brow .bname{font-size:1.05rem}
 @media(max-width:720px){
   body{padding:0 12px calc(22px + env(safe-area-inset-bottom))}.topbar{gap:8px;align-items:flex-start}.brand span{font-size:12px;letter-spacing:.12em}.chip{padding:5px 10px;font-size:12px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card,.qr-card,.join-card,.control-card,.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{border-radius:20px;padding:18px}.btn{min-height:50px}.qhead{align-items:center}.tnum{font-size:26px}.tbar-track{height:18px;margin-bottom:16px}.qimg-wrap.cross-img{aspect-ratio:16/9}.display-stage .qtext{text-align:left;font-size:clamp(1.35rem,7vw,2rem);margin:14px 0}.display-stage .opt{min-height:62px}.display-stage .opt .key{width:40px;height:40px;font-size:17px}.bonus-grid{grid-template-columns:1fr 1fr}.fan-fav{grid-template-columns:1fr;text-align:center}.fan-badge{margin:0 auto}.fav-row{grid-template-columns:30px minmax(0,1fr) 48px}.champion-card{grid-template-columns:1fr;text-align:center}.champion-medal{margin:0 auto}.clean-board .brow{gap:9px}.brow .bname{font-size:14.5px}.brow .bscore{font-size:16px;min-width:44px}
+  .card,.qr-card,.join-card,.control-card,.favorites-wrap,.leaderboard-card,.champion-card{border-radius:20px;padding:18px}.btn{min-height:50px}.qhead{align-items:center}.tnum{font-size:26px}.tbar-track{height:18px;margin-bottom:16px}.qimg-wrap.cross-img{aspect-ratio:16/9}.display-stage .qtext{text-align:left;font-size:clamp(1.35rem,7vw,2rem);margin:14px 0}.display-stage .opt{min-height:62px}.display-stage .opt .key{width:40px;height:40px;font-size:17px}.bonus-grid{grid-template-columns:1fr 1fr}.fan-fav{grid-template-columns:1fr;text-align:center}.fan-badge{margin:0 auto}.fav-row{grid-template-columns:30px minmax(0,1fr) 48px}.champion-card{grid-template-columns:1fr;text-align:center}.champion-medal{margin:0 auto}.clean-board .brow{gap:9px}.brow .bname{font-size:14.5px}.brow .bscore{font-size:16px;min-width:44px}
 }
-@media(max-width:430px){.bonus-grid{grid-template-columns:1fr}.opt .heat-label{display:none}.qimg-wrap.cross-img{aspect-ratio:4/3}.linkline{font-size:.92rem}.big-code{font-size:clamp(3rem,24vw,5rem)}}
+@media(max-width:430px){.opt .heat-label{display:none}.qimg-wrap.cross-img{aspect-ratio:4/3}.linkline{font-size:.92rem}.big-code{font-size:clamp(3rem,24vw,5rem)}}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -615,7 +612,7 @@ let offset = 0;                 // server clock offset
 let tick = null;                // interval during questions
 let lastKey = "";               // state|q key for full vs incremental render
 let localPick = -1;             // my pick this question (instant UI)
-let localBonusChoices = [];        // unsaved favorite-candy vote on the player screen
+let joinCandy = "";             // favorite-candy pick made on the join form
 let revealBusy = false;         // guards doReveal against double-fire (timer vs. click vs. all-answered)
 let confettiDone = false;
 
@@ -817,7 +814,11 @@ function viewHome(errMsg){
         '<div class="field"><label for="codeIn">Room code</label>' +
           '<input id="codeIn" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" enterkeyhint="next" value="' + esc(prefill) + '"></div>' +
         '<div class="field"><label for="nameIn">Your name</label>' +
-          '<input id="nameIn" maxlength="18" placeholder="Player or team name" autocomplete="off" autocapitalize="words" enterkeyhint="go"></div>' +
+          '<input id="nameIn" maxlength="18" placeholder="Enter player name" autocomplete="off" autocapitalize="words" enterkeyhint="go"></div>' +
+        '<div class="field candy-pick"><label>Favorite chocolate candy</label>' +
+          '<div class="bonus-grid">' + BONUS_CANDIES.map(c =>
+            '<button type="button" class="bonus-choice' + (joinCandy === c ? ' selected' : '') + '" data-candy="' + esc(c) + '">' + esc(c) + '</button>').join("") + '</div>' +
+        '</div>' +
         '<button id="joinBtn" class="btn btn-primary">Join game</button>' +
         '<div class="err" id="joinErr">' + esc(errMsg || "") + '</div>' +
       '</div>' +
@@ -831,6 +832,12 @@ function viewHome(errMsg){
   else if (ci) ci.focus();
   if (ni) ni.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); });
   if (ci) ci.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); });
+  document.querySelectorAll(".bonus-choice").forEach(b => b.addEventListener("click", () => {
+    joinCandy = b.getAttribute("data-candy") || "";
+    document.querySelectorAll(".bonus-choice").forEach(x => x.classList.toggle("selected", x === b));
+    const err = $("#joinErr");
+    if (err && /candy/i.test(err.textContent)) err.textContent = "";
+  }));
 }
 
 function playerChips(){
@@ -841,11 +848,14 @@ function playerChips(){
 
 function viewLobby(){
   const n = Object.keys(playersOf(room)).length;
+  const mine = pid ? bonusAnswersOf(room)[pid] : null;
+  const myVote = mine ? normalizeBonusChoice(mine.choice) : "";
   app.innerHTML = topbar() +
     '<div class="lobby">' +
       '<div class="eyebrow">Waiting room</div>' +
       '<h1 class="display" style="font-size:clamp(1.6rem,6vw,2.2rem)">You\u2019re in, ' + esc(myName) + '!</h1>' +
       '<p class="waitmsg pulse-dots">Waiting for the host to start</p>' +
+      (myVote ? '<div class="bonus-countline" style="margin-top:0">Candy vote in: ' + esc(myVote) + ' \u00b7 revealed at the end</div>' : '') +
       '<div class="players-wrap">' +
         '<div class="pcount" id="pcount">' + n + ' joined</div>' +
         '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
@@ -916,9 +926,6 @@ function bonusStats(){
     max: rows.length ? rows[0].count : 0
   };
 }
-function bonusSubmittedChips(){
-  return Object.values(bonusAnswersOf(room)).map(a => '<span>' + esc((a && a.name) || "?") + '</span>').join("");
-}
 function pollResultsHtml(mode){
   const stats = bonusStats();
   const label = stats.submitted + ' of ' + stats.players + ' voted';
@@ -955,55 +962,6 @@ function pollResultsHtml(mode){
     '<div class="favorite-bars">' + rows + '</div>' +
   '</section>';
 }
-function updateBonusLive(){
-  const stats = bonusStats();
-  const bc = $("#bonusCount"), bw = $("#bonusWho"), br = $("#bonusResults");
-  if (bc) bc.textContent = stats.submitted + " of " + stats.players + " voted";
-  if (bw) bw.innerHTML = bonusSubmittedChips();
-  if (br) br.innerHTML = pollResultsHtml(br.getAttribute("data-mode") || "live");
-}
-function updateBonusSelection(){
-  const count = $("#bonusPickCount"), submit = $("#bonusSubmit");
-  const choice = localBonusChoices[0] || "";
-  document.querySelectorAll(".bonus-choice").forEach(btn => {
-    const candy = btn.getAttribute("data-candy") || "";
-    btn.classList.toggle("selected", candy === choice);
-  });
-  if (count) count.textContent = choice ? "Selected: " + choice : "Choose one favorite";
-  if (submit) submit.disabled = !choice;
-}
-function toggleBonusChoice(candy){
-  localBonusChoices = (localBonusChoices[0] === candy) ? [] : [candy];
-  updateBonusSelection();
-}
-function submitBonus(){
-  if (!pid || !room || room.state !== "bonus") return;
-  const err = $("#bonusErr"), btn = $("#bonusSubmit");
-  const choice = normalizeBonusChoice(localBonusChoices[0] || "");
-  if (!choice){
-    if (err) err.textContent = "Choose one favorite chocolate candy.";
-    return;
-  }
-  if (btn){ btn.disabled = true; btn.textContent = "Saving…"; }
-  db.ref(ROOT + "/" + code + "/bonusAnswers/" + pid).set({
-    choice,
-    choices: [choice],
-    name: myName,
-    submittedAt: TS
-  }).then(() => {
-    const slot = $("#bonusFormSlot");
-    if (slot) slot.innerHTML = '<div class="lockbanner">Vote saved<small>The crowd favorite will show up on the final leaderboard.</small></div>';
-  }).catch(() => {
-    if (btn){ btn.disabled = false; btn.textContent = "Submit vote"; }
-    if (err) err.textContent = "Couldn’t save that yet — check your connection.";
-  });
-}
-function startBonus(){
-  if (!isHost || displayMode || !roomRef) return;
-  roomRef.update({state:"bonus", bonusStartedAt:TS});
-}
-
-
 function viewDisplayLobby(){
   document.title = "Chocolate Trivia \u00b7 Shared Screen";
   const n = Object.keys(playersOf(room)).length;
@@ -1057,75 +1015,6 @@ function viewDisplayQuestion(){
   startTick();
 }
 
-
-function viewDisplayBonus(){
-  document.title = "Chocolate Trivia · Bonus Poll";
-  const stats = bonusStats();
-  app.innerHTML = topbar() +
-    '<section class="display-stage">' +
-      '<div class="bonus-card">' +
-        '<div class="eyebrow">Bonus poll</div>' +
-        '<h1 class="display">What is everyone&rsquo;s favorite chocolate candy?</h1>' +
-        '<p class="bonus-prompt">Players choose one from the list. No points — just a clean crowd favorite for the final leaderboard.</p>' +
-        '<div class="bonus-countline" id="bonusCount">' + stats.submitted + ' of ' + stats.players + ' voted</div>' +
-      '</div>' +
-      '<div id="bonusResults" data-mode="display">' + pollResultsHtml("display") + '</div>' +
-    '</section>';
-}
-function viewHostBonus(){
-  document.title = "Chocolate Trivia · Host Controls";
-  const stats = bonusStats();
-  app.innerHTML = topbar() +
-    '<section class="host-console">' +
-      '<div class="eyebrow">Bonus poll</div>' +
-      '<h1 class="display">Favorite chocolate candy</h1>' +
-      '<div class="control-split">' +
-        '<div class="control-card">' +
-          '<div class="bonus-countline" id="bonusCount">' + stats.submitted + ' of ' + stats.players + ' voted</div>' +
-          '<div class="whoin" id="bonusWho">' + bonusSubmittedChips() + '</div>' +
-          '<div id="bonusResults" data-mode="host">' + pollResultsHtml("host") + '</div>' +
-        '</div>' +
-        '<div class="control-card">' +
-          '<div class="eyebrow slate">Next step</div>' +
-          '<div class="answer-note">Non-scored, one pick per player. The winning candy appears on the final leaderboard.</div>' +
-          '<button id="finalBtn" class="btn btn-primary">Show final leaderboard</button>' +
-          '<a class="btn btn-slate" href="' + esc(displayUrl()) + '" target="_blank" rel="noopener">Open shared screen</a>' +
-          '<p class="mini-note">You can move on even if not everyone votes.</p>' +
-        '</div>' +
-      '</div>' +
-    '</section>';
-  const fb = $("#finalBtn");
-  if (fb) fb.addEventListener("click", () => roomRef.update({state:"final"}));
-}
-function viewPlayerBonus(){
-  document.title = "Chocolate Trivia · Bonus Poll";
-  const mine = pid ? bonusAnswersOf(room)[pid] : null;
-  const savedChoice = normalizeBonusChoice((mine && mine.choice) || (Array.isArray(mine && mine.choices) ? mine.choices[0] : ""));
-  localBonusChoices = mine ? (savedChoice ? [savedChoice] : []) : localBonusChoices.slice(0, 1);
-  const buttons = BONUS_CANDIES.map(c =>
-    '<button type="button" class="bonus-choice' + (localBonusChoices.indexOf(c) >= 0 ? ' selected' : '') + '" data-candy="' + esc(c) + '">' + esc(c) + '</button>'
-  ).join("");
-  const form = mine
-    ? '<div class="lockbanner">Vote saved<small>The crowd favorite will show up on the final leaderboard.</small></div>'
-    : '<div class="bonus-grid">' + buttons + '</div>' +
-      '<div class="bonus-countline" id="bonusPickCount">' + (localBonusChoices[0] ? 'Selected: ' + esc(localBonusChoices[0]) : 'Choose one favorite') + '</div>' +
-      '<button id="bonusSubmit" class="btn btn-primary" disabled>Submit vote</button>' +
-      '<div class="err" id="bonusErr"></div>';
-  app.innerHTML = topbar() +
-    '<div class="bonus-card" id="bonusFormSlot">' +
-      '<div class="eyebrow">Bonus poll</div>' +
-      '<h1 class="display">What is your favorite chocolate candy?</h1>' +
-      '<p class="bonus-prompt">Choose one from the list. No points — this picks the fan favorite on the final leaderboard.</p>' +
-      form +
-    '</div>' +
-    '<p class="waitmsg pulse-dots" style="text-align:center">Final leaderboard coming</p>';
-  if (!mine){
-    document.querySelectorAll(".bonus-choice").forEach(btn => btn.addEventListener("click", () => toggleBonusChoice(btn.getAttribute("data-candy") || "")));
-    const submit = $("#bonusSubmit");
-    if (submit) submit.addEventListener("click", submitBonus);
-    updateBonusSelection();
-  }
-}
 
 function viewHostLobby(){
   document.title = "Chocolate Trivia \u00b7 Host Controls";
@@ -1239,13 +1128,13 @@ function viewHostReveal(){
         '<div class="control-card">' +
           '<div class="eyebrow slate">Next step</div>' +
           '<div class="answer-note">Scores stay hidden until the end \u2014 continue when the group is ready.</div>' +
-          '<button id="nextBtn" class="btn btn-primary">' + (last ? "Start favorite-candy poll" : "Next question") + '</button>' +
+          '<button id="nextBtn" class="btn btn-primary">' + (last ? "Show final leaderboard" : "Next question") + '</button>' +
           '<a class="btn btn-slate" href="' + esc(displayUrl()) + '" target="_blank" rel="noopener">Open shared screen</a>' +
         '</div>' +
       '</div>' +
     '</section>';
   const nb = $("#nextBtn");
-  if (nb) nb.addEventListener("click", () => last ? startBonus() : startQuestion(qi + 1));
+  if (nb) nb.addEventListener("click", () => last ? roomRef.update({state:"final"}) : startQuestion(qi + 1));
   preloadQ(qi + 1);
 }
 
@@ -1257,7 +1146,6 @@ function viewHostControl(st){
   if (st === "lobby") viewHostLobby();
   else if (st === "question") viewHostQuestion();
   else if (st === "reveal") viewHostReveal();
-  else if (st === "bonus") viewHostBonus();
   else if (st === "final") viewFinal();
   else viewHostLobby();
 }
@@ -1266,7 +1154,6 @@ function viewDisplay(st){
   if (st === "lobby") viewDisplayLobby();
   else if (st === "question") viewDisplayQuestion();
   else if (st === "reveal") viewReveal();
-  else if (st === "bonus") viewDisplayBonus();
   else if (st === "final") viewFinal();
   else viewDisplayLobby();
 }
@@ -1435,8 +1322,10 @@ async function joinRoom(){
   const errEl = $("#joinErr");
   const c = ($("#codeIn") ? $("#codeIn").value : "").trim();
   const n = ($("#nameIn") ? $("#nameIn").value : "").trim().replace(/\s+/g, " ");
+  const candy = normalizeBonusChoice(joinCandy);
   if (!/^\d{4}$/.test(c)){ if (errEl) errEl.textContent = "Enter the 4-digit room code."; return; }
   if (!n){ if (errEl) errEl.textContent = "Add a name so the leaderboard knows you."; return; }
+  if (!candy){ if (errEl) errEl.textContent = "Pick your favorite candy \u2014 it feeds the reveal at the end."; return; }
   const btn = $("#joinBtn");
   if (btn){ btn.disabled = true; btn.textContent = "Joining\u2026"; }
   try {
@@ -1446,7 +1335,10 @@ async function joinRoom(){
     if (v.state === "final"){ throw {msg:"That game already ended."}; }
     pid = "p" + Math.random().toString(36).slice(2, 9);
     myName = n; isHost = false; displayMode = false; code = c;
-    await db.ref(ROOT + "/" + c + "/players/" + pid).set({name:n, score:0, joinedAt:TS});
+    await Promise.all([
+      db.ref(ROOT + "/" + c + "/players/" + pid).set({name:n, score:0, joinedAt:TS}),
+      db.ref(ROOT + "/" + c + "/bonusAnswers/" + pid).set({choice:candy, choices:[candy], name:n, submittedAt:TS})
+    ]);
     saveSession(); attachRoom();
   } catch (e){
     if (btn){ btn.disabled = false; btn.textContent = "Join game"; }
@@ -1467,14 +1359,15 @@ function leave(msg){
   stopTick();
   if (roomRef) roomRef.off();
   roomRef = null; room = null; code = null; pid = null; myName = null; isHost = false; displayMode = false;
-  lastKey = ""; localPick = -1; localBonusChoices = []; confettiDone = false; revealBusy = false;
+  lastKey = ""; localPick = -1; confettiDone = false; revealBusy = false;
   clearSession();
   viewHome(msg);
 }
 
 function renderRoom(){
   setModeClass();
-  const st = (room.state === "board") ? "reveal" : (room.state || "lobby");
+  const raw = room.state || "lobby";
+  const st = raw === "board" ? "reveal" : raw === "bonus" ? "final" : raw; // legacy states from older rooms
   const key = (displayMode ? "display" : (isHost ? "host" : "player")) + "|" + st + "|" + (room.currentQ == null ? -1 : room.currentQ);
   if (key !== lastKey){
     lastKey = key;
@@ -1487,7 +1380,6 @@ function renderRoom(){
     else if (st === "lobby") viewLobby();
     else if (st === "question") viewQuestion();
     else if (st === "reveal") viewReveal();
-    else if (st === "bonus") viewPlayerBonus();
     else if (st === "final") viewFinal();
     else viewLobby();
   } else {
@@ -1512,8 +1404,6 @@ function incremental(st){
     applyHeat(room.currentQ);
   } else if (st === "reveal"){
     applyHeat(room.currentQ);
-  } else if (st === "bonus"){
-    updateBonusLive();
   }
 }
 
