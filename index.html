@@ -4,10 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3c4b55">
+<meta name="description" content="Chocolate Trivia — a live multiplayer trivia game for Marketing Connections. Join with a room code and play from your phone.">
 <title>Chocolate Trivia · Marketing Connections</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='14' fill='%235a3a26'/><rect x='20' y='20' width='27' height='27' rx='5' fill='%237a5240'/><rect x='53' y='20' width='27' height='27' rx='5' fill='%237a5240'/><rect x='20' y='53' width='27' height='27' rx='5' fill='%237a5240'/><rect x='53' y='53' width='27' height='27' rx='5' fill='%23cf5736'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://drive.google.com">
+<link rel="preconnect" href="https://lh3.googleusercontent.com">
+<link rel="preconnect" href="https://api.qrserver.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0-20230621164011/firebase-app-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0-20230621164011/firebase-database-compat.js"></script>
@@ -36,6 +40,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+::selection{background:rgba(207,87,54,.22)}
 body{
   min-height:100vh;min-height:100dvh;
   background:linear-gradient(180deg,#e7edf1 0%,var(--surface) 260px);
@@ -97,9 +102,9 @@ h1.display{
 .btn:active{transform:scale(.975)}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 .btn-primary{background:var(--orange);color:#fff;box-shadow:0 8px 20px rgba(207,87,54,.32)}
-.btn-primary:hover:not(:disabled){background:var(--orange-deep)}
+.btn-primary:hover:not(:disabled){background:var(--orange-deep);transform:translateY(-1px);box-shadow:0 10px 24px rgba(207,87,54,.38)}
 .btn-slate{background:var(--slate);color:#fff}
-.btn-slate:hover:not(:disabled){background:#2e3a42}
+.btn-slate:hover:not(:disabled){background:#2e3a42;transform:translateY(-1px)}
 .btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line);min-height:46px;font-size:14px}
 .btn-ghost:hover{border-color:var(--slate);color:var(--slate)}
 .field{margin-bottom:14px;text-align:left}
@@ -137,7 +142,6 @@ h1.display{
 .code-ticket::after{right:-9px}
 .code-ticket .lbl{font-size:11px;font-weight:900;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
 .code-ticket .code{font-size:clamp(3rem,13vw,4.2rem);font-weight:900;letter-spacing:.22em;line-height:1.1;text-indent:.22em}
-.join-url{color:var(--muted);font-size:13px;font-weight:700;word-break:break-all;margin-top:6px}
 .players-wrap{margin:22px 0 18px}
 .pcount{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
 .pchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -255,7 +259,6 @@ button.opt:active{transform:scale(.98)}
   font-size:12px;font-weight:800;color:var(--good);background:var(--good-soft);
   border-radius:999px;padding:4px 11px;animation:pop .25s ease;
 }
-.skipbtn{width:auto;min-height:44px;padding:9px 18px}
 
 /* ---------- reveal ---------- */
 .ptsbanner{
@@ -281,7 +284,6 @@ button.opt:active{transform:scale(.98)}
 .dist .dfill{height:100%;border-radius:6px;background:var(--slate);transition:width .5s ease}
 .dist .drow.right .dfill{background:var(--good)}
 .dist .dn{flex:none;width:22px;text-align:right;color:var(--muted)}
-.hostactions{margin-top:20px;display:flex;gap:10px}
 
 
 
@@ -307,18 +309,6 @@ button.opt:active{transform:scale(.98)}
 
 /* ---------- final ---------- */
 .finalwrap{text-align:center;padding-top:10px}
-.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:26px 0 8px}
-.pcol{flex:1;max-width:150px;animation:rise .5s ease both}
-.pcol .pname{font-weight:900;font-size:14.5px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pcol .pscore{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:8px}
-.pcol .block{
-  border-radius:14px 14px 6px 6px;color:#fff;font-weight:900;font-size:22px;
-  display:flex;align-items:flex-start;justify-content:center;padding-top:10px;
-}
-.pcol.first .block{height:130px;background:linear-gradient(180deg,var(--orange),var(--orange-deep))}
-.pcol.second .block{height:96px;background:linear-gradient(180deg,#4d5f6b,var(--slate))}
-.pcol.third .block{height:74px;background:linear-gradient(180deg,#8a6047,var(--cocoa-mid))}
-.pcol .crown{font-size:30px;line-height:1;margin-bottom:4px}
 .confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
 .confetti span{position:absolute;top:-8vh;font-size:22px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(120vh) rotate(540deg);opacity:.9}}
@@ -346,7 +336,7 @@ body.control-mode .wrap{max-width:920px}
   box-shadow:var(--shadow);
 }
 .qr-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
-.qr-card img{width:min(52vw,270px);border-radius:18px;background:#fff;padding:10px;border:1px solid var(--line)}
+.qr-card img{width:min(56vw,300px);border-radius:18px;background:#fff;padding:10px;border:1px solid var(--line)}
 .qr-caption{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 .big-code{font-size:clamp(4rem,12vw,8rem);font-weight:900;letter-spacing:.18em;text-indent:.18em;line-height:1;color:var(--cocoa)}
 .linkline{word-break:break-all;color:var(--slate);font-weight:900;font-size:clamp(1rem,2.2vw,1.35rem);margin-top:8px}
@@ -447,7 +437,7 @@ body.control-mode .wrap{max-width:920px}
 .display-mode .finalwrap.leaderboard-page{max-width:1120px}.display-mode .results-grid{grid-template-columns:minmax(300px,.95fr) minmax(360px,1.05fr);align-items:start}.display-mode .champion-card,.display-mode .leaderboard-card{padding:30px}.display-mode .clean-board .brow{padding:15px 16px}.display-mode .brow .bname{font-size:1.05rem}
 @media(max-width:720px){
   body{padding:0 12px calc(22px + env(safe-area-inset-bottom))}.topbar{gap:8px;align-items:flex-start}.brand span{font-size:12px;letter-spacing:.12em}.chip{padding:5px 10px;font-size:12px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .card,.qr-card,.join-card,.control-card,.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{border-radius:20px;padding:18px}.hostactions{flex-direction:column}.btn{min-height:50px}.qhead{align-items:center}.tnum{font-size:26px}.tbar-track{height:18px;margin-bottom:16px}.qimg-wrap.cross-img{aspect-ratio:16/9}.display-stage .qtext{text-align:left;font-size:clamp(1.35rem,7vw,2rem);margin:14px 0}.display-stage .opt{min-height:62px}.display-stage .opt .key{width:40px;height:40px;font-size:17px}.bonus-grid{grid-template-columns:1fr 1fr}.fan-fav{grid-template-columns:1fr;text-align:center}.fan-badge{margin:0 auto}.fav-row{grid-template-columns:30px minmax(0,1fr) 48px}.champion-card{grid-template-columns:1fr;text-align:center}.champion-medal{margin:0 auto}.clean-board .brow{gap:9px}.brow .bname{font-size:14.5px}.brow .bscore{font-size:16px;min-width:44px}.podium{gap:8px}
+  .card,.qr-card,.join-card,.control-card,.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{border-radius:20px;padding:18px}.btn{min-height:50px}.qhead{align-items:center}.tnum{font-size:26px}.tbar-track{height:18px;margin-bottom:16px}.qimg-wrap.cross-img{aspect-ratio:16/9}.display-stage .qtext{text-align:left;font-size:clamp(1.35rem,7vw,2rem);margin:14px 0}.display-stage .opt{min-height:62px}.display-stage .opt .key{width:40px;height:40px;font-size:17px}.bonus-grid{grid-template-columns:1fr 1fr}.fan-fav{grid-template-columns:1fr;text-align:center}.fan-badge{margin:0 auto}.fav-row{grid-template-columns:30px minmax(0,1fr) 48px}.champion-card{grid-template-columns:1fr;text-align:center}.champion-medal{margin:0 auto}.clean-board .brow{gap:9px}.brow .bname{font-size:14.5px}.brow .bscore{font-size:16px;min-width:44px}
 }
 @media(max-width:430px){.bonus-grid{grid-template-columns:1fr}.opt .heat-label{display:none}.qimg-wrap.cross-img{aspect-ratio:4/3}.linkline{font-size:.92rem}.big-code{font-size:clamp(3rem,24vw,5rem)}}
 
@@ -484,11 +474,12 @@ const db = firebase.database();
 const TS = firebase.database.ServerValue.TIMESTAMP;
 
 const ROOT = "choc_rooms";
+const SITE_URL = "https://cameronallen-bit.github.io/chocolate-game/"; // canonical deployed URL (QR codes + share links)
 const QUESTION_MS = 20000;   // per-question timer
 const HINT_AT_MS  = 10000;   // hint appears with 10s left
 const MAX_PTS = 1000, MIN_PTS = 600; // speed scoring: 1000 tapering to 600
 const KEYS = ["A","B","C","D"];
-const BONUS_MAX = 1;
+const ROOM_TTL_MS = 24 * 60 * 60 * 1000; // stale rooms older than this get swept on room creation
 const BONUS_CANDIES = [
   "Reese's Cups","Snickers","Kit Kat","Twix","M&M's","Milky Way",
   "Hershey's Bar","Hershey's Kisses","Dove Chocolate","Lindt Truffles",
@@ -625,6 +616,7 @@ let lastKey = "";               // state|q key for full vs incremental render
 let localPick = -1;             // my pick this question (instant UI)
 let localBonusChoices = [];        // unsaved favorite-candy vote on the player screen
 let revealQueued = false;
+let revealBusy = false;         // guards doReveal against double-fire (timer vs. click vs. all-answered)
 let confettiDone = false;
 
 db.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
@@ -655,20 +647,19 @@ function cleanCode(v){
   const s = String(v || "").replace(/\D/g, "").slice(0,4);
   return /^\d{4}$/.test(s) ? s : "";
 }
-function basePageUrl(){
-  return location.href.split(/[?#]/)[0].replace(/index\.html?$/i, "");
-}
 function roomUrl(param){
-  const u = new URL(basePageUrl(), location.href);
+  // Always build share links off the deployed site, never the local file path,
+  // so QR codes work even if the host opened a local copy of the page.
+  const u = new URL(SITE_URL);
   u.search = "";
   u.searchParams.set(param, code || "");
   return u.toString();
 }
 function joinUrl(){ return roomUrl("room"); }
 function displayUrl(){ return roomUrl("display"); }
-function prettyUrl(u){ return String(u || "").replace(/^https?:\/\//, ""); }
+function prettyUrl(u){ return String(u || "").replace(/^https?:\/\//, "").replace(/\/\?/, "?"); }
 function qrSrc(u){
-  return "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=14&data=" + encodeURIComponent(u);
+  return "https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=16&ecc=M&data=" + encodeURIComponent(u);
 }
 function setModeClass(){
   document.body.classList.toggle("display-mode", !!displayMode);
@@ -739,6 +730,7 @@ function driveImg(id, alt, extra){
   return '<div class="qimg-wrap ' + (extra || "") + '">' +
     '<img src="https://drive.google.com/thumbnail?id=' + id + '&sz=w1200"' +
     ' data-id="' + id + '" data-stage="0" alt="' + esc(alt) + '"' +
+    ' referrerpolicy="no-referrer" decoding="async"' +
     ' onerror="imgFallback(this)"></div>';
 }
 function barImage(bar, alt){
@@ -768,7 +760,11 @@ function preloadQ(i){
   const nq = QUESTIONS[i];
   if (!nq || nq.kind !== "bar") return;
   [CROSS[nq.bar], WRAP[nq.bar]].forEach(id => {
-    if (id){ const im = new Image(); im.src = "https://drive.google.com/thumbnail?id=" + id + "&sz=w1200"; }
+    if (id){
+      const im = new Image();
+      im.referrerPolicy = "no-referrer";
+      im.src = "https://drive.google.com/thumbnail?id=" + id + "&sz=w1200";
+    }
   });
 }
 
@@ -816,9 +812,9 @@ function viewHome(errMsg){
         '<button id="hostBtn" class="btn btn-slate">Host a game</button>' +
         '<div class="divider">or join one</div>' +
         '<div class="field"><label for="codeIn">Room code</label>' +
-          '<input id="codeIn" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" value="' + esc(prefill) + '"></div>' +
+          '<input id="codeIn" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" enterkeyhint="next" value="' + esc(prefill) + '"></div>' +
         '<div class="field"><label for="nameIn">Your name</label>' +
-          '<input id="nameIn" maxlength="18" placeholder="Player or team name" autocomplete="off"></div>' +
+          '<input id="nameIn" maxlength="18" placeholder="Player or team name" autocomplete="off" autocapitalize="words" enterkeyhint="go"></div>' +
         '<button id="joinBtn" class="btn btn-primary">Join game</button>' +
         '<div class="err" id="joinErr">' + esc(errMsg || "") + '</div>' +
       '</div>' +
@@ -842,36 +838,16 @@ function playerChips(){
 
 function viewLobby(){
   const n = Object.keys(playersOf(room)).length;
-  const url = (location.origin + location.pathname).replace(/index\.html?$/,"").replace(/^https?:\/\//,"");
-  if (isHost){
-    app.innerHTML = topbar() +
-      '<div class="lobby">' +
-        '<div class="eyebrow">Waiting room</div>' +
-        '<div class="code-ticket"><div class="lbl">Room code</div><div class="code">' + esc(code) + '</div></div>' +
-        '<div class="join-url">Join at ' + esc(url) + '</div>' +
-        '<div class="players-wrap">' +
-          '<div class="pcount" id="pcount">' + n + ' joined</div>' +
-          '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
-        '</div>' +
-        '<button id="startBtn" class="btn btn-primary" ' + (n < 1 ? "disabled" : "") + '>Start game</button>' +
-        '<div style="height:10px"></div>' +
-        '<button id="cancelBtn" class="btn btn-ghost">Cancel game</button>' +
-      '</div>';
-    const sb = $("#startBtn"), cb = $("#cancelBtn");
-    if (sb) sb.addEventListener("click", () => startQuestion(0));
-    if (cb) cb.addEventListener("click", () => { if (roomRef) roomRef.remove(); });
-  } else {
-    app.innerHTML = topbar() +
-      '<div class="lobby">' +
-        '<div class="eyebrow">Waiting room</div>' +
-        '<h1 class="display" style="font-size:clamp(1.6rem,6vw,2.2rem)">You\u2019re in, ' + esc(myName) + '!</h1>' +
-        '<p class="waitmsg pulse-dots">Waiting for the host to start</p>' +
-        '<div class="players-wrap">' +
-          '<div class="pcount" id="pcount">' + n + ' joined</div>' +
-          '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
-        '</div>' +
-      '</div>';
-  }
+  app.innerHTML = topbar() +
+    '<div class="lobby">' +
+      '<div class="eyebrow">Waiting room</div>' +
+      '<h1 class="display" style="font-size:clamp(1.6rem,6vw,2.2rem)">You\u2019re in, ' + esc(myName) + '!</h1>' +
+      '<p class="waitmsg pulse-dots">Waiting for the host to start</p>' +
+      '<div class="players-wrap">' +
+        '<div class="pcount" id="pcount">' + n + ' joined</div>' +
+        '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
+      '</div>' +
+    '</div>';
 }
 
 function optRows(q, opts){
@@ -908,7 +884,11 @@ function whoInChips(){
 
 
 function normalizeBonusChoice(v){
-  return String(v || "").trim().replace(/\s+/g, " ").slice(0, 36);
+  const s = String(v || "").trim().replace(/\s+/g, " ").slice(0, 36);
+  if (!s) return "";
+  // Snap to the canonical list; anything else doesn't count.
+  const hit = BONUS_CANDIES.find(c => c.toLowerCase() === s.toLowerCase());
+  return hit || "";
 }
 function bonusStats(){
   const answers = Object.values(bonusAnswersOf(room));
@@ -1180,7 +1160,9 @@ function viewHostLobby(){
     '</section>';
   const sb = $("#startBtn"), cb = $("#cancelBtn");
   if (sb) sb.addEventListener("click", () => startQuestion(0));
-  if (cb) cb.addEventListener("click", () => { if (roomRef) roomRef.remove(); });
+  if (cb) cb.addEventListener("click", () => {
+    if (roomRef && confirm("Cancel this game? Everyone in the room will be sent back to the join screen.")) roomRef.remove();
+  });
   wireCopyButtons();
 }
 
@@ -1232,7 +1214,7 @@ function viewHostReveal(){
   const answer = q.opts[q.ci];
   const last = qi + 1 >= QUESTIONS.length;
   const wrapRev = q.kind === "bar" && WRAP[q.bar]
-    ? '<div class="wrapreveal"><div class="rlbl">The wrapper</div>' + wrapperImage(q.bar, esc(answer) + " wrapper") + '</div>'
+    ? '<div class="wrapreveal"><div class="rlbl">The wrapper</div>' + wrapperImage(q.bar, answer + " wrapper") + '</div>'
     : "";
   app.innerHTML = topbar() +
     '<section class="host-console">' +
@@ -1291,28 +1273,13 @@ function viewQuestion(){
   const img = q.kind === "bar" ? barImage(q.bar, "Mystery candy bar cross-section") : "";
   const hint =
     '<div class="hint" id="hint"><span class="hlbl">Hint</span>' + esc(q.hint) + '</div>';
-  if (isHost && !displayMode){
-    const total = Object.keys(playersOf(room)).length;
-    const got = Object.keys(answersOf(room, qi)).length;
-    app.innerHTML = topbar() + head + img +
-      '<div class="qtext">' + esc(q.q) + '</div>' + hint +
-      optRows(q, {clickable:false, picked:-1, reveal:false}) +
-      '<div class="statusline">' +
-        '<span class="qnum" id="ansCount">' + got + ' of ' + total + ' locked in</span>' +
-        '<button id="skipBtn" class="btn btn-ghost skipbtn">Skip timer</button>' +
-      '</div>' +
-      '<div class="whoin" id="whoin">' + whoInChips() + '</div>';
-    const sk = $("#skipBtn");
-    if (sk) sk.addEventListener("click", doReveal);
-  } else {
-    app.innerHTML = topbar() + head + img +
-      '<div class="qtext">' + esc(q.q) + '</div>' + hint +
-      optRows(q, {clickable:true, picked:localPick, reveal:false}) +
-      '<div id="lockslot">' + (localPick >= 0
-        ? '<div class="lockbanner">Locked in \u2014 ' + KEYS[localPick] + '</div>' : "") + '</div>';
-    document.querySelectorAll("button.opt").forEach(b =>
-      b.addEventListener("click", () => pickAnswer(+b.dataset.i)));
-  }
+  app.innerHTML = topbar() + head + img +
+    '<div class="qtext">' + esc(q.q) + '</div>' + hint +
+    optRows(q, {clickable:true, picked:localPick, reveal:false}) +
+    '<div id="lockslot">' + (localPick >= 0
+      ? '<div class="lockbanner">Locked in \u2014 ' + KEYS[localPick] + '</div>' : "") + '</div>';
+  document.querySelectorAll("button.opt").forEach(b =>
+    b.addEventListener("click", () => pickAnswer(+b.dataset.i)));
   startTick();
 }
 
@@ -1334,7 +1301,7 @@ function viewReveal(){
   const img = q.kind === "bar" ? barImage(q.bar, "Candy bar cross-section") : "";
   const wrapRev = q.kind === "bar" && WRAP[q.bar]
     ? '<div class="wrapreveal"><div class="rlbl">The wrapper</div>' +
-      wrapperImage(q.bar, esc(answer) + " wrapper") + '</div>'
+      wrapperImage(q.bar, answer + " wrapper") + '</div>'
     : "";
   const dist = displayMode ? distRows(qi, q) : "";
   const wait = displayMode
@@ -1355,11 +1322,6 @@ function viewReveal(){
 function sortedPlayers(){
   return Object.entries(playersOf(room))
     .sort((a,b) => (b[1].score||0) - (a[1].score||0) || String(a[1].name).localeCompare(String(b[1].name)));
-}
-
-function viewBoard(){
-  // Compatibility for older rooms: the revised flow skips per-question leaderboards.
-  viewReveal();
 }
 
 function viewFinal(){
@@ -1424,9 +1386,25 @@ function dropConfetti(){
 
 /* ============================ game flow ============================ */
 
+function sweepStaleRooms(){
+  // Housekeeping: quietly delete rooms older than ROOM_TTL_MS so the shared
+  // free-tier database doesn't fill up. Fire-and-forget; never blocks hosting.
+  try {
+    const cutoff = Date.now() - ROOM_TTL_MS;
+    db.ref(ROOT).orderByChild("createdAt").endAt(cutoff).limitToFirst(20).once("value")
+      .then(snap => {
+        const up = {};
+        snap.forEach(ch => { up[ch.key] = null; });
+        if (Object.keys(up).length) return db.ref(ROOT).update(up);
+      })
+      .catch(() => {});
+  } catch(e){}
+}
+
 async function createRoom(){
   const btn = $("#hostBtn");
   if (btn){ btn.disabled = true; btn.textContent = "Creating room\u2026"; }
+  sweepStaleRooms();
   try {
     let c = null;
     for (let i = 0; i < 25; i++){
@@ -1448,7 +1426,7 @@ async function createRoom(){
 async function joinRoom(){
   const errEl = $("#joinErr");
   const c = ($("#codeIn") ? $("#codeIn").value : "").trim();
-  const n = ($("#nameIn") ? $("#nameIn").value : "").trim();
+  const n = ($("#nameIn") ? $("#nameIn").value : "").trim().replace(/\s+/g, " ");
   if (!/^\d{4}$/.test(c)){ if (errEl) errEl.textContent = "Enter the 4-digit room code."; return; }
   if (!n){ if (errEl) errEl.textContent = "Add a name so the leaderboard knows you."; return; }
   const btn = $("#joinBtn");
@@ -1481,7 +1459,7 @@ function leave(msg){
   stopTick();
   if (roomRef) roomRef.off();
   roomRef = null; room = null; code = null; pid = null; myName = null; isHost = false; displayMode = false;
-  lastKey = ""; localPick = -1; localBonusChoices = []; confettiDone = false;
+  lastKey = ""; localPick = -1; localBonusChoices = []; confettiDone = false; revealQueued = false; revealBusy = false;
   clearSession();
   viewHome(msg);
 }
@@ -1495,6 +1473,7 @@ function renderRoom(){
     const mine = pid ? answersOf(room, room.currentQ)[pid] : null;
     localPick = mine ? mine.choice : -1;
     revealQueued = false;
+    revealBusy = false;
     stopTick();
     if (isHost && !displayMode) viewHostControl(st);
     else if (displayMode) viewDisplay(st);
@@ -1532,7 +1511,9 @@ function incremental(st){
 }
 
 function startQuestion(i){
+  if (!roomRef) return;
   revealQueued = false;
+  revealBusy = false;
   roomRef.update({state:"question", currentQ:i, questionStart:TS});
 }
 
@@ -1585,7 +1566,8 @@ function pickAnswer(i){
 
 
 function doReveal(){
-  if (!isHost || displayMode || !room || room.state !== "question") return;
+  if (!isHost || displayMode || !room || room.state !== "question" || revealBusy) return;
+  revealBusy = true;
   stopTick();
   const qi = room.currentQ, q = QUESTIONS[qi];
   const ans = answersOf(room, qi);
@@ -1593,7 +1575,7 @@ function doReveal(){
   for (const id in ans){
     const a = ans[id];
     let pts = 0;
-    if (a.choice === q.ci){
+    if (a && a.choice === q.ci){
       const ms = Math.min(Math.max(a.ms || 0, 0), QUESTION_MS);
       pts = Math.round(MAX_PTS - (ms/QUESTION_MS)*(MAX_PTS - MIN_PTS));
     }
@@ -1603,7 +1585,7 @@ function doReveal(){
       up["players/" + id + "/score"] = cur + pts;
     }
   }
-  roomRef.update(up);
+  roomRef.update(up).catch(() => { revealBusy = false; });
 }
 
 /* ============================ boot ============================ */
