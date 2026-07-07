@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3c4b55">
+<title>Chocolate Trivia · Marketing Connections</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='14' fill='%235a3a26'/><rect x='20' y='20' width='27' height='27' rx='5' fill='%237a5240'/><rect x='53' y='20' width='27' height='27' rx='5' fill='%237a5240'/><rect x='20' y='53' width='27' height='27' rx='5' fill='%237a5240'/><rect x='53' y='53' width='27' height='27' rx='5' fill='%23cf5736'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0-20230621164011/firebase-app-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/9.23.0-20230621164011/firebase-database-compat.js"></script>
+<style>
+:root{
+  --slate:#3c4b55;
+  --orange:#cf5736;
+  --orange-deep:#b34528;
+  --surface:#f0f4f7;
+  --cocoa:#5a3a26;
+  --cocoa-mid:#7a5240;
+  --cream:#f7efe6;
+  --ink:#26313a;
+  --muted:#5c6b75;
+  --card:#ffffff;
+  --line:#dfe7ec;
+  --good:#3e8e5e;
+  --good-soft:#e6f3ec;
+  --bad:#b0483b;
+  --bad-soft:#f8ebe9;
+  --teal:#5d7a86;
+  --radius:20px;
+  --radius-sm:12px;
+  --shadow:0 10px 30px rgba(60,75,85,.12);
+  --shadow-sm:0 4px 14px rgba(60,75,85,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;min-height:100dvh;
+  background:linear-gradient(180deg,#e7edf1 0%,var(--surface) 260px);
+  color:var(--ink);
+  font-family:'Proxima Nova','Nunito Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  padding:0 16px calc(28px + env(safe-area-inset-bottom));
+}
+button,input{font-family:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid rgba(207,87,54,.55);outline-offset:2px;border-radius:6px}
+img{display:block;max-width:100%}
+
+.wrap{max-width:680px;margin:0 auto}
+
+/* ---------- top chrome ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 2px 10px;
+}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--slate)}
+.brand svg{width:26px;height:26px;flex:none}
+.brand span{
+  font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;
+}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:6px 14px;font-weight:800;font-size:13px;color:var(--slate);
+  box-shadow:var(--shadow-sm);
+}
+.chip b{color:var(--orange);letter-spacing:.12em}
+.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--good);flex:none}
+
+/* ---------- generic ---------- */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:24px 22px;
+}
+.eyebrow{
+  font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--orange);
+}
+.eyebrow.slate{color:var(--muted)}
+h1.display{
+  font-weight:900;color:var(--slate);
+  font-size:clamp(2rem,7vw,2.9rem);line-height:1.05;letter-spacing:-.02em;
+  margin:6px 0 10px;
+}
+.sub{color:var(--muted);font-weight:600;font-size:15px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:52px;padding:12px 26px;border:none;border-radius:14px;
+  font-size:16px;font-weight:800;letter-spacing:.01em;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+  width:100%;
+}
+.btn:active{transform:scale(.975)}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.btn-primary{background:var(--orange);color:#fff;box-shadow:0 8px 20px rgba(207,87,54,.32)}
+.btn-primary:hover:not(:disabled){background:var(--orange-deep)}
+.btn-slate{background:var(--slate);color:#fff}
+.btn-slate:hover:not(:disabled){background:#2e3a42}
+.btn-ghost{background:transparent;color:var(--muted);border:2px solid var(--line);min-height:46px;font-size:14px}
+.btn-ghost:hover{border-color:var(--slate);color:var(--slate)}
+.field{margin-bottom:14px;text-align:left}
+.field label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;min-height:52px;padding:12px 16px;font-size:17px;font-weight:700;color:var(--ink);
+  background:var(--surface);border:2px solid var(--line);border-radius:14px;outline:none;
+  transition:border-color .15s ease;
+}
+.field input:focus{border-color:var(--orange);background:#fff}
+.field input.code{letter-spacing:.45em;text-align:center;font-weight:900;font-size:22px}
+.err{color:var(--bad);font-weight:700;font-size:14px;margin-top:10px;min-height:1.2em}
+
+/* ---------- home ---------- */
+.home{padding-top:6vh;text-align:center}
+.home .mark{width:74px;height:74px;margin:0 auto 18px;filter:drop-shadow(0 10px 18px rgba(90,58,38,.3))}
+.home .card{margin-top:22px;text-align:left}
+.divider{display:flex;align-items:center;gap:12px;margin:26px 0;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.2em}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.foot{margin-top:34px;color:#8b99a3;font-size:12px;font-weight:700;letter-spacing:.06em;text-align:center}
+
+/* ---------- lobby ---------- */
+.lobby{text-align:center;padding-top:14px}
+.code-ticket{
+  display:inline-block;background:var(--cocoa);color:var(--cream);
+  border-radius:18px;padding:18px 34px;margin:16px auto 8px;
+  box-shadow:0 14px 30px rgba(90,58,38,.35);
+  position:relative;
+}
+.code-ticket::before,.code-ticket::after{
+  content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;
+  background:var(--surface);transform:translateY(-50%);
+}
+.code-ticket::before{left:-9px}
+.code-ticket::after{right:-9px}
+.code-ticket .lbl{font-size:11px;font-weight:900;letter-spacing:.3em;text-transform:uppercase;opacity:.75}
+.code-ticket .code{font-size:clamp(3rem,13vw,4.2rem);font-weight:900;letter-spacing:.22em;line-height:1.1;text-indent:.22em}
+.join-url{color:var(--muted);font-size:13px;font-weight:700;word-break:break-all;margin-top:6px}
+.players-wrap{margin:22px 0 18px}
+.pcount{font-size:13px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.pchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pchip{
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:8px 16px;font-weight:800;font-size:14px;color:var(--slate);
+  box-shadow:var(--shadow-sm);animation:pop .3s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:scale(1)}}
+.waitmsg{color:var(--muted);font-weight:700;margin-top:14px}
+.pulse-dots::after{content:"…";animation:dots 1.4s steps(4,end) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"…"}}
+
+/* ---------- question ---------- */
+.qhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.qnum{font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.qnum b{color:var(--orange)}
+.tnum{font-size:30px;font-weight:900;color:var(--slate);font-variant-numeric:tabular-nums;line-height:1}
+.tnum.low{color:var(--orange)}
+/* the signature: a chocolate bar that gets eaten as time runs out */
+.tbar-track{
+  height:22px;border-radius:999px;background:#d8c8b9;overflow:hidden;
+  box-shadow:inset 0 2px 5px rgba(60,45,30,.22),0 8px 18px rgba(90,58,38,.08);
+  margin-bottom:20px;padding:3px;border:1px solid rgba(90,58,38,.14);
+}
+.tbar{
+  height:100%;width:100%;border-radius:999px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#946142 0%,#6f4329 52%,#4a2b17 100%);
+  transition:width .12s linear;
+}
+.tbar::before{
+  content:"";position:absolute;inset:2px;border-radius:999px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.26),transparent 45%),
+    repeating-linear-gradient(90deg,transparent 0 46px,rgba(28,14,7,.34) 46px 48px);
+  opacity:.95;
+}
+.tbar::after{
+  content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;border-radius:50%;
+  background:#f7efe6;transform:translateY(-50%);box-shadow:-3px 0 0 rgba(247,239,230,.86);
+}
+.tbar.low{background:linear-gradient(180deg,#ee8a58 0%,var(--orange) 52%,#9d3b22 100%);animation:tremble .35s linear infinite}
+@keyframes tremble{0%,100%{transform:translateY(0)}50%{transform:translateY(1px)}}
+.qimg-wrap{
+  aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#fff;
+  border:1px solid rgba(223,231,236,.9);box-shadow:var(--shadow-sm);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;position:relative;
+}
+.qimg-wrap::before{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(207,87,54,.08),rgba(247,239,230,.24));
+  pointer-events:none;
+}
+.qimg-wrap img{width:100%;height:100%;object-fit:contain;object-position:center;padding:clamp(12px,2.5vw,22px);position:relative;z-index:1}
+.qimg-wrap.cross-img{aspect-ratio:21/9;background:linear-gradient(180deg,#fff 0%,#fbf7f2 100%)}
+.qimg-wrap.wrapper-img{aspect-ratio:16/7;background:#fff}
+.qimg-wrap.wrapper-img img{padding:clamp(8px,1.8vw,16px)}
+.display-stage .qimg-wrap.cross-img{max-width:920px;aspect-ratio:24/9}
+.display-stage .qimg-wrap.wrapper-img{max-width:780px}
+.img-snickers img,.img-twix img,.img-grand img,.img-babyruth img,.img-ohhenry img,.img-lion img{padding:clamp(10px,2vw,18px)}
+.img-kitkat img{padding:clamp(16px,3vw,30px)}
+.img-mounds img{padding:clamp(14px,2.6vw,26px)}
+.img-missing{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--cocoa-mid);font-weight:800;font-size:14px;position:relative;z-index:1}
+.img-missing svg{width:44px;height:44px}
+.qtext{
+  font-size:clamp(1.25rem,4.6vw,1.7rem);font-weight:900;color:var(--slate);
+  line-height:1.25;letter-spacing:-.01em;margin-bottom:14px;
+}
+.hint{
+  display:none;background:var(--cream);border:1.5px dashed var(--cocoa-mid);
+  border-radius:var(--radius-sm);padding:11px 14px;margin-bottom:14px;
+  font-size:14px;font-weight:700;color:var(--cocoa);
+}
+.hint.show{display:block;animation:rise .35s ease}
+.hint .hlbl{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);display:block;margin-bottom:3px}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.opts{display:grid;gap:10px}
+@media(min-width:560px){.opts{grid-template-columns:1fr 1fr}}
+.opt{
+  display:flex;align-items:center;gap:12px;text-align:left;
+  background:var(--card);border:2px solid var(--line);border-radius:16px;
+  padding:12px 14px;min-height:60px;font-size:15.5px;font-weight:800;color:var(--ink);
+  box-shadow:var(--shadow-sm);transition:transform .15s ease,border-color .15s ease,opacity .2s ease,background .2s ease;
+  user-select:none;-webkit-user-select:none;
+}
+.opt .key{
+  flex:none;width:38px;height:38px;border-radius:11px;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:16px;
+}
+.opt[data-i="0"] .key{background:var(--orange)}
+.opt[data-i="1"] .key{background:var(--slate)}
+.opt[data-i="2"] .key{background:var(--cocoa-mid)}
+.opt[data-i="3"] .key{background:var(--teal)}
+button.opt:hover{transform:translateY(-2px);border-color:#c8d3da}
+button.opt:active{transform:scale(.98)}
+.opt.picked{border-color:var(--slate);background:#f4f7f9}
+.opt.faded{opacity:.45}
+.opt.correct{border-color:var(--good);background:var(--good-soft)}
+.opt.wrongpick{border-color:var(--bad);background:var(--bad-soft)}
+.opt .tail{margin-left:auto;font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+.opt.correct .tail{color:var(--good)}
+.opt.wrongpick .tail{color:var(--bad)}
+.statusline{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:16px;flex-wrap:wrap;
+}
+.lockbanner{
+  margin-top:16px;background:var(--slate);color:#fff;border-radius:var(--radius-sm);
+  padding:13px 16px;font-weight:800;text-align:center;animation:rise .3s ease;
+}
+.lockbanner small{display:block;font-weight:700;opacity:.75;font-size:12px;margin-top:2px}
+.whoin{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.whoin span{
+  font-size:12px;font-weight:800;color:var(--good);background:var(--good-soft);
+  border-radius:999px;padding:4px 11px;animation:pop .25s ease;
+}
+.skipbtn{width:auto;min-height:44px;padding:9px 18px}
+
+/* ---------- reveal ---------- */
+.ptsbanner{
+  border-radius:var(--radius-sm);padding:14px 16px;text-align:center;
+  font-weight:900;font-size:19px;margin-bottom:16px;animation:rise .35s ease;
+}
+.ptsbanner.win{background:var(--good-soft);color:var(--good)}
+.ptsbanner.lose{background:var(--bad-soft);color:var(--bad)}
+.ptsbanner small{display:block;font-size:13px;font-weight:700;margin-top:2px;opacity:.85}
+.fact{
+  background:var(--cream);border-radius:var(--radius-sm);padding:14px 16px;
+  margin-top:16px;font-size:14.5px;font-weight:700;color:var(--cocoa);line-height:1.55;
+  animation:rise .4s ease;
+}
+.fact .flbl{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:var(--orange);display:block;margin-bottom:4px}
+.wrapreveal{margin-top:16px;animation:rise .45s ease}
+.wrapreveal .rlbl{font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.wrapreveal .qimg-wrap{aspect-ratio:16/8;margin-bottom:0}
+.dist{margin-top:16px;display:grid;gap:8px}
+.dist .drow{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800}
+.dist .dkey{flex:none;width:26px;height:26px;border-radius:8px;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900}
+.dist .dtrack{flex:1;height:12px;border-radius:6px;background:var(--surface);overflow:hidden}
+.dist .dfill{height:100%;border-radius:6px;background:var(--slate);transition:width .5s ease}
+.dist .drow.right .dfill{background:var(--good)}
+.dist .dn{flex:none;width:22px;text-align:right;color:var(--muted)}
+.hostactions{margin-top:20px;display:flex;gap:10px}
+
+
+
+/* ---------- leaderboard ---------- */
+.board{display:grid;gap:9px;margin-top:16px}
+.brow{
+  display:flex;align-items:center;gap:12px;background:var(--card);
+  border:2px solid var(--line);border-radius:14px;padding:11px 14px;
+  box-shadow:var(--shadow-sm);animation:rise .3s ease both;
+}
+.brow.me{border-color:var(--orange)}
+.brow .rank{
+  flex:none;width:34px;height:34px;border-radius:10px;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:var(--slate);
+}
+.brow.top1 .rank{background:var(--orange);color:#fff}
+.brow.top2 .rank{background:var(--slate);color:#fff}
+.brow.top3 .rank{background:var(--cocoa-mid);color:#fff}
+.brow .bname{font-weight:800;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .gain{margin-left:auto;flex:none;font-size:12.5px;font-weight:900;color:var(--good);background:var(--good-soft);border-radius:999px;padding:3px 10px}
+.brow .gain.zero{color:var(--muted);background:var(--surface)}
+.brow .bscore{flex:none;font-weight:900;font-size:17px;color:var(--slate);font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
+
+/* ---------- final ---------- */
+.finalwrap{text-align:center;padding-top:10px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:26px 0 8px}
+.pcol{flex:1;max-width:150px;animation:rise .5s ease both}
+.pcol .pname{font-weight:900;font-size:14.5px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcol .pscore{font-weight:800;font-size:13px;color:var(--muted);margin-bottom:8px}
+.pcol .block{
+  border-radius:14px 14px 6px 6px;color:#fff;font-weight:900;font-size:22px;
+  display:flex;align-items:flex-start;justify-content:center;padding-top:10px;
+}
+.pcol.first .block{height:130px;background:linear-gradient(180deg,var(--orange),var(--orange-deep))}
+.pcol.second .block{height:96px;background:linear-gradient(180deg,#4d5f6b,var(--slate))}
+.pcol.third .block{height:74px;background:linear-gradient(180deg,#8a6047,var(--cocoa-mid))}
+.pcol .crown{font-size:30px;line-height:1;margin-bottom:4px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.confetti span{position:absolute;top:-8vh;font-size:22px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(120vh) rotate(540deg);opacity:.9}}
+
+
+
+
+/* ---------- shared display + host control additions ---------- */
+body.display-mode{
+  padding:0 28px calc(34px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at top left,rgba(207,87,54,.16),transparent 34vw),
+    radial-gradient(circle at bottom right,rgba(60,75,85,.14),transparent 42vw),
+    linear-gradient(180deg,#e7edf1 0%,var(--surface) 360px);
+}
+body.display-mode .wrap{max-width:1180px}
+body.control-mode .wrap{max-width:920px}
+.btn{text-decoration:none}
+.share-hero,.display-stage,.host-console{animation:rise .35s ease}
+.share-hero{text-align:center;padding:12px 0 22px}
+.share-hero .display{font-size:clamp(2.4rem,6vw,5.4rem);max-width:980px;margin-left:auto;margin-right:auto}
+.share-grid{display:grid;gap:18px;margin-top:24px;align-items:stretch}
+.qr-card,.join-card,.control-card{
+  background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px;
+  box-shadow:var(--shadow);
+}
+.qr-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.qr-card img{width:min(52vw,270px);border-radius:18px;background:#fff;padding:10px;border:1px solid var(--line)}
+.qr-caption{font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.big-code{font-size:clamp(4rem,12vw,8rem);font-weight:900;letter-spacing:.18em;text-indent:.18em;line-height:1;color:var(--cocoa)}
+.linkline{word-break:break-all;color:var(--slate);font-weight:900;font-size:clamp(1rem,2.2vw,1.35rem);margin-top:8px}
+.share-players{margin-top:24px;background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:24px;padding:18px}
+.display-stage{padding:4px 0 20px}
+.display-stage .qtext{font-size:clamp(1.7rem,4vw,3.35rem);text-align:center;margin:18px auto;max-width:1000px}
+.display-stage .qimg-wrap{max-width:840px;margin-left:auto;margin-right:auto}
+.display-stage .opts{max-width:1000px;margin:0 auto}
+.display-stage .opt{min-height:78px;font-size:clamp(1rem,1.75vw,1.35rem)}
+.display-stage .opt .key{width:48px;height:48px;font-size:20px}
+.host-console{padding:8px 0 20px}
+.host-console h1.display{font-size:clamp(1.8rem,5vw,3rem)}
+.control-grid{display:grid;gap:16px;margin-top:18px}
+.control-card .btn + .btn,.control-card a.btn + .btn{margin-top:10px}
+.control-meta{display:grid;gap:8px;margin:14px 0;color:var(--muted);font-weight:800;font-size:14px}
+.control-meta b{color:var(--slate)}
+.control-card .code-ticket{display:block;width:100%;text-align:center;margin:10px 0 16px;padding:14px 22px}
+.control-card .code-ticket .code{font-size:clamp(2.1rem,7vw,3.2rem)}
+.control-split{display:grid;gap:14px;margin-top:14px}
+.mini-note{font-size:13px;font-weight:700;color:var(--muted);margin-top:8px}
+.answer-note{background:var(--cream);border-radius:var(--radius-sm);padding:12px 14px;font-weight:800;color:var(--cocoa);margin:12px 0}
+.opt{position:relative;overflow:hidden}
+.opt .key,.opt .otext,.opt .tail,.opt .heat-label{position:relative;z-index:1}
+.opt .heat{position:absolute;inset:0 auto 0 0;width:0;background:var(--orange);opacity:.14;z-index:0;transition:width .35s ease,opacity .35s ease}
+.opt[data-i="1"] .heat{background:var(--slate)}
+.opt[data-i="2"] .heat{background:var(--cocoa-mid)}
+.opt[data-i="3"] .heat{background:var(--teal)}
+.opt.heatopt.hotmax .heat{opacity:.32}
+.opt.heatopt .heat-label{margin-left:auto;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,.72);border:1px solid rgba(223,231,236,.75);border-radius:999px;padding:4px 9px;white-space:nowrap}
+.opt .heat-label + .tail{margin-left:8px}
+.heatlegend{text-align:center;margin:12px 0 0;color:var(--muted);font-size:12px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.screen-links{display:grid;gap:10px;margin-top:12px}
+.screen-links .linkline{font-size:13px;text-align:left;background:var(--surface);border-radius:12px;padding:10px 12px}
+
+/* ---------- bonus poll + final fan favorite ---------- */
+.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{
+  background:rgba(255,255,255,.94);border:1px solid rgba(223,231,236,.92);border-radius:28px;
+  padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);
+}
+.bonus-card{margin:14px 0 18px;text-align:left}
+.bonus-card .display{font-size:clamp(1.65rem,6vw,2.7rem);margin-bottom:8px}
+.bonus-prompt{color:var(--muted);font-weight:700;margin-top:6px}
+.bonus-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 14px}
+.bonus-choice{
+  min-height:54px;border:2px solid transparent;border-radius:16px;background:var(--surface);
+  color:var(--slate);font-weight:900;font-size:14.5px;padding:12px 14px;text-align:left;
+  box-shadow:none;transition:transform .15s ease,border-color .15s ease,background .15s ease,opacity .15s ease;
+}
+.bonus-choice:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(207,87,54,.55);background:#fff}
+.bonus-choice.selected{background:var(--cream);border-color:var(--orange);color:var(--cocoa);box-shadow:0 8px 18px rgba(207,87,54,.16)}
+.bonus-countline{font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:6px 0 12px}
+.favorites-wrap{margin:22px 0;text-align:left;overflow:hidden;position:relative;background:linear-gradient(180deg,#fff 0%,#fbf7f2 100%)}
+.favorites-wrap::before{content:"";position:absolute;right:-80px;top:-110px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(207,87,54,.16),transparent 68%);pointer-events:none}
+.favorites-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;position:relative;z-index:1}
+.favorites-title{font-size:clamp(1.35rem,4vw,2.1rem);font-weight:900;color:var(--slate);line-height:1.08;margin-top:4px;letter-spacing:-.02em}
+.favorites-sub{color:var(--muted);font-weight:800;font-size:13px;margin-top:5px}
+.fan-fav{
+  display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin-top:18px;
+  background:linear-gradient(135deg,var(--cocoa),var(--cocoa-mid));color:var(--cream);
+  border-radius:24px;padding:clamp(16px,3vw,24px);position:relative;z-index:1;box-shadow:0 14px 32px rgba(90,58,38,.24)
+}
+.fan-badge{width:52px;height:52px;border-radius:16px;background:rgba(247,239,230,.14);display:flex;align-items:center;justify-content:center;font-size:28px}
+.fan-fav .flbl{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:rgba(247,239,230,.72)}
+.fan-name{font-size:clamp(1.65rem,5vw,3rem);font-weight:900;line-height:1.02;margin-top:3px;letter-spacing:-.02em}
+.fan-score{font-weight:900;color:#fff;margin-top:6px}
+.favorite-bars{display:grid;gap:10px;margin-top:18px;position:relative;z-index:1}
+.fav-row{display:grid;grid-template-columns:34px minmax(0,1fr) 54px;gap:10px;align-items:center}
+.fav-rank{width:34px;height:34px;border-radius:11px;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--slate);font-weight:900;font-size:13px}
+.fav-main{min-width:0}.fav-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:900;color:var(--slate);margin-bottom:5px}.fav-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fav-track{height:12px;border-radius:999px;background:var(--surface);overflow:hidden;box-shadow:inset 0 1px 3px rgba(60,75,85,.12)}
+.fav-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--cocoa-mid));transition:width .55s ease}
+.fav-count{font-weight:900;color:var(--muted);font-size:13px;text-align:right}
+.favorites-empty{background:var(--cream);border:1px dashed var(--cocoa-mid);border-radius:18px;padding:16px;font-weight:800;color:var(--cocoa);position:relative;z-index:1}
+.display-mode .favorites-wrap{max-width:1000px;margin:24px auto;text-align:left}.display-mode .bonus-card{max-width:1000px;margin:18px auto;text-align:center}.display-mode .bonus-card .bonus-prompt{text-align:center}
+@media(min-width:620px){.bonus-grid{grid-template-columns:repeat(4,1fr)}}
+
+@media(min-width:780px){
+  .share-grid{grid-template-columns:minmax(280px,360px) 1fr}
+  .control-grid{grid-template-columns:1fr 1fr}
+  .control-split{grid-template-columns:1fr 1fr}
+}
+@media(min-width:900px){
+  .display-stage .opts{grid-template-columns:1fr 1fr}
+}
+
+
+/* ---------- polished final leaderboard + mobile refinement ---------- */
+.finalwrap.leaderboard-page{max-width:1040px;margin:0 auto;padding:8px 0 20px;text-align:center}
+.final-hero{padding:14px 0 8px}.final-hero .display{font-size:clamp(2.05rem,7vw,4rem);margin-bottom:6px}
+.results-grid{display:grid;gap:18px;margin-top:20px;text-align:left}
+.champion-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(135deg,#fff 0%,var(--cream) 100%)}
+.champion-medal{width:64px;height:64px;border-radius:20px;display:flex;align-items:center;justify-content:center;background:var(--orange);color:#fff;font-size:34px;box-shadow:0 12px 24px rgba(207,87,54,.24)}
+.champion-name{font-size:clamp(1.8rem,6vw,3rem);line-height:1.02;font-weight:900;color:var(--slate);letter-spacing:-.03em;margin-top:4px;overflow-wrap:anywhere}
+.champion-score{font-size:1rem;font-weight:900;color:var(--orange);margin-top:6px}
+.leaderboard-card{text-align:left}.leaderboard-card .favorites-head{margin-bottom:14px}
+.clean-board{gap:8px;margin-top:0}.clean-board .brow{border:1px solid var(--line);box-shadow:none;border-radius:16px;padding:12px 14px;background:#fff}.clean-board .brow.top1{border-color:rgba(207,87,54,.42);background:linear-gradient(90deg,rgba(207,87,54,.08),#fff 55%)}
+.clean-board .bscore::after{content:" pts";font-size:11px;color:var(--muted);font-weight:900;margin-left:2px}
+.display-mode .finalwrap.leaderboard-page{max-width:1120px}.display-mode .results-grid{grid-template-columns:minmax(300px,.95fr) minmax(360px,1.05fr);align-items:start}.display-mode .champion-card,.display-mode .leaderboard-card{padding:30px}.display-mode .clean-board .brow{padding:15px 16px}.display-mode .brow .bname{font-size:1.05rem}
+@media(max-width:720px){
+  body{padding:0 12px calc(22px + env(safe-area-inset-bottom))}.topbar{gap:8px;align-items:flex-start}.brand span{font-size:12px;letter-spacing:.12em}.chip{padding:5px 10px;font-size:12px;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .card,.qr-card,.join-card,.control-card,.bonus-card,.favorites-wrap,.leaderboard-card,.champion-card{border-radius:20px;padding:18px}.hostactions{flex-direction:column}.btn{min-height:50px}.qhead{align-items:center}.tnum{font-size:26px}.tbar-track{height:18px;margin-bottom:16px}.qimg-wrap.cross-img{aspect-ratio:16/9}.display-stage .qtext{text-align:left;font-size:clamp(1.35rem,7vw,2rem);margin:14px 0}.display-stage .opt{min-height:62px}.display-stage .opt .key{width:40px;height:40px;font-size:17px}.bonus-grid{grid-template-columns:1fr 1fr}.fan-fav{grid-template-columns:1fr;text-align:center}.fan-badge{margin:0 auto}.fav-row{grid-template-columns:30px minmax(0,1fr) 48px}.champion-card{grid-template-columns:1fr;text-align:center}.champion-medal{margin:0 auto}.clean-board .brow{gap:9px}.brow .bname{font-size:14.5px}.brow .bscore{font-size:16px;min-width:44px}.podium{gap:8px}
+}
+@media(max-width:430px){.bonus-grid{grid-template-columns:1fr}.opt .heat-label{display:none}.qimg-wrap.cross-img{aspect-ratio:4/3}.linkline{font-size:.92rem}.big-code{font-size:clamp(3rem,24vw,5rem)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .confetti{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+/* ============================================================
+   CHOCOLATE TRIVIA — Marketing Connections
+   Kahoot-style multiplayer over Firebase Realtime Database.
+   Host opens on a shared screen; players join by room code.
+   ------------------------------------------------------------
+   Firebase: reuses the destination-trivia project (same free
+   Realtime Database as the March game). Rooms for this game
+   live under their own "choc_rooms" path, so nothing collides
+   with older games' data.
+   ============================================================ */
+
+firebase.initializeApp({
+  apiKey: "AIzaSyAe9taZLLI53ohS8PYyXIsew-X5_DeOsQA",
+  authDomain: "destination-trivia-2a7e4.firebaseapp.com",
+  databaseURL: "https://destination-trivia-2a7e4-default-rtdb.firebaseio.com",
+  projectId: "destination-trivia-2a7e4",
+  storageBucket: "destination-trivia-2a7e4.firebasestorage.app",
+  messagingSenderId: "208028717203",
+  appId: "1:208028717203:web:afd02537b38c0b82edbd66"
+});
+const db = firebase.database();
+const TS = firebase.database.ServerValue.TIMESTAMP;
+
+const ROOT = "choc_rooms";
+const QUESTION_MS = 20000;   // per-question timer
+const HINT_AT_MS  = 10000;   // hint appears with 10s left
+const MAX_PTS = 1000, MIN_PTS = 600; // speed scoring: 1000 tapering to 600
+const KEYS = ["A","B","C","D"];
+const BONUS_MAX = 1;
+const BONUS_CANDIES = [
+  "Reese's Cups","Snickers","Kit Kat","Twix","M&M's","Milky Way",
+  "Hershey's Bar","Hershey's Kisses","Dove Chocolate","Lindt Truffles",
+  "Ferrero Rocher","Butterfinger","Crunch","Almond Joy","Mounds","100 Grand"
+];
+
+/* ---------- Google Drive images (cross-sections + wrappers) ---------- */
+const CROSS = {
+  snickers:"13_HcFPpx8BZ2DzU1KB1xWQtiD9BRpFg6",
+  grand:   "1zlTdD9vRW8TO07chqXGqR-L4QTnQwglt",
+  lion:    "14pkmpC-OOGzBeIdwzjm-xjtSwXbw5qui",
+  mounds:  "1_HLLEL75NT9M6aj_2_KZ2Vrs8s2hKuHz",
+  kitkat:  "1knNoJs664egdClmoVOFjjAl0w_KWLpDv",
+  twix:    "1US9M0tZhyvjyHOb_Unm4GYuqPgCG8QHf",
+  ohhenry: "1MSmdk3WnJyRCoI7vX1q32veH2d4d-6UM",
+  babyruth:"1kRbtQhxqAPxMyYXX2MZ3R-ACHFz7gcSh"
+};
+const WRAP = {
+  snickers:"1tbQxV4nemWtgC-Ed-QqotrnbD8LBAOQp",
+  kitkat:  "1c_dxNxCYFLr_hYHUZuPV-3vduIFFSblS",
+  twix:    "1q6o8Zw7GIPEBoKD9QX-5jsuLYGFsyLRK",
+  mounds:  "1m5boECJc5xM4SskxQaXJjQWtVVTZ8FeH",
+  babyruth:"1l97Cpnb_8DWByIZNni2vJCZv6Vc6k7ht",
+  grand:   "12nh-NR71rBIuPvXPNnP7YX6UJK1cx4oD",
+  ohhenry: "11vLy7vQ_Uv3MaaN0G5yQr6XRgXp1WcxP"
+};
+
+/* ---------- Question set: 8 cross-section rounds + 8 trivia ---------- */
+const QUESTIONS = [
+  {kind:"bar", bar:"snickers",
+   q:"Cross-section round - which bar is this?",
+   opts:["Baby Ruth","Snickers","Oh Henry!","100 Grand"], ci:1,
+   hint:"Look for a nougat base topped with caramel and peanuts under milk chocolate.",
+   fact:"Snickers debuted in 1930 and was named after a favorite horse of the Mars family."},
+
+  {kind:"trivia",
+   q:"Which civilization used cacao beans as actual money?",
+   opts:["The Aztecs","The Romans","The Vikings","The Egyptians"], ci:0,
+   hint:"The beans show up in market records as everyday price units.",
+   fact:"A 16th-century Tlaxcala price list recorded foods priced in cacao beans, including a turkey hen at 100 beans."},
+
+  {kind:"bar", bar:"kitkat",
+   q:"Cross-section round - which bar is this?",
+   opts:["Twix","100 Grand","Kit Kat","Lion"], ci:2,
+   hint:"The giveaway is a neat stack of crisp wafers rather than nuts or a cookie base.",
+   fact:"Kit Kat began in the U.K. as Rowntree's Chocolate Crisp in 1935 before the Kit Kat name took over."},
+
+  {kind:"trivia",
+   q:"What do the two M's in M&M's stand for?",
+   opts:["Milk & Malt","Mars & Mars","Munch & Melt","Mars & Murrie"], ci:3,
+   hint:"The initials come from surnames, not ingredients or flavors.",
+   fact:"The name refers to Forrest Mars and Bruce Murrie, whose partnership helped Mars use Hershey-supplied chocolate during wartime rationing."},
+
+  {kind:"bar", bar:"mounds",
+   q:"Cross-section round - which bar is this?",
+   opts:["Almond Joy","Bounty","Mounds","Kit Kat"], ci:2,
+   hint:"Look for a dense coconut filling with a darker chocolate coating.",
+   fact:"Mounds came first in 1920; Almond Joy debuted in 1946 as its almond-topped companion."},
+
+  {kind:"trivia",
+   q:"White chocolate contains which part of the cacao bean?",
+   opts:["Cocoa nibs","Cocoa solids","None - it's all sugar","Cocoa butter"], ci:3,
+   hint:"It comes from the same bean, but not from the dark powdery part.",
+   fact:"U.S. standards for white chocolate require at least 20% cacao fat, which is cocoa butter."},
+
+  {kind:"bar", bar:"twix",
+   q:"Cross-section round - which bar is this?",
+   opts:["Twix","Kit Kat","Lion","100 Grand"], ci:0,
+   hint:"The base is cookie-like, with caramel above it, instead of stacked wafers or crisped rice.",
+   fact:"Twix launched in the United Kingdom in 1967 and reached the United States in 1979."},
+
+  {kind:"trivia",
+   q:"The Milky Way bar was named after what?",
+   opts:["The galaxy","Its inventor's cow","A racehorse","A malted milkshake"], ci:3,
+   hint:"Think soda-fountain flavor inspiration rather than outer space.",
+   fact:"Mars says Milky Way's flavor was designed to capture malted milkshakes and was named after a malted milk drink, not the galaxy."},
+
+  {kind:"bar", bar:"babyruth",
+   q:"Cross-section round - which bar is this?",
+   opts:["Snickers","Baby Ruth","Oh Henry!","PayDay"], ci:1,
+   hint:"Look for peanuts wrapped around a chewy center instead of mixed into a flat layer.",
+   fact:"Curtiss Candy Company claimed the name honored Ruth Cleveland, though the timing made many people connect it with Babe Ruth."},
+
+  {kind:"trivia",
+   q:"Cacao's scientific name, Theobroma, translates to what?",
+   opts:["Bitter water","Brown gold","Food of the gods","Sweet seed"], ci:2,
+   hint:"The Greek roots are the clue: theo + broma.",
+   fact:"Theobroma is Greek for 'food of the gods'; cacao comes from Mesoamerican language roots."},
+
+  {kind:"bar", bar:"grand",
+   q:"Cross-section round - which bar is this?",
+   opts:["100 Grand","Nestl\u00e9 Crunch","Twix","Lion"], ci:0,
+   hint:"Look for caramel and crisped rice; no nuts, wafer stack, or coconut.",
+   fact:"It was originally sold as the $100,000 Bar before the shorter 100 Grand name."},
+
+  {kind:"trivia",
+   q:"What is the narrow paper strip that sticks out of a Hershey's Kiss wrapper called?",
+   opts:["Ribbon","Plume","Pennant","Tail"], ci:1,
+   hint:"It was added as a little brand flag, not as part of the chocolate.",
+   fact:"The paper plume was added to Kisses wrappers in 1921 to help identify Hershey's Kisses among similar foil-wrapped candies."},
+
+  {kind:"bar", bar:"ohhenry",
+   q:"Cross-section round - which bar is this?",
+   opts:["Baby Ruth","Oh Henry!","Snickers","PayDay"], ci:1,
+   hint:"This one is fudge-forward, with peanuts and caramel around it.",
+   fact:"Oh Henry! was introduced by Chicago's Williamson Candy Company in 1920; the name's exact origin has several competing stories."},
+
+  {kind:"trivia",
+   q:"Which company is often credited with making the first molded solid chocolate bar for eating?",
+   opts:["J.S. Fry & Sons","Hershey","Lindt","Cadbury"], ci:0,
+   hint:"Think 1840s England, before modern mass-market chocolate bars.",
+   fact:"The Smithsonian notes that Fry's made the first molded chocolate eating bar in 1847."},
+
+  {kind:"bar", bar:"lion",
+   q:"Cross-section round - which bar is this?",
+   opts:["100 Grand","Lion","Kit Kat","Twix"], ci:1,
+   hint:"Look for a wafer center with caramel and a crisped-cereal coating.",
+   fact:"Lion Bar is known for combining wafer, caramel, crisped cereal, and milk chocolate in one layered bar."},
+
+  {kind:"trivia",
+   q:"Which country is known for one of the highest chocolate-consumption rates per person?",
+   opts:["Belgium","Switzerland","United States","Germany"], ci:1,
+   hint:"Think Alpine chocolate tradition, not the biggest population.",
+   fact:"CHOCOSUISSE reported Swiss per-capita chocolate consumption at 10.6 kg in 2024."}
+];
+
+/* ============================ state ============================ */
+let code = null, pid = null, myName = null, isHost = false;
+let displayMode = false;             // public shared screen: no host controls, no player identity
+let room = null, roomRef = null;
+let offset = 0;                 // server clock offset
+let tick = null;                // interval during questions
+let lastKey = "";               // state|q key for full vs incremental render
+let localPick = -1;             // my pick this question (instant UI)
+let localBonusChoices = [];        // unsaved favorite-candy vote on the player screen
+let revealQueued = false;
+let confettiDone = false;
+
+db.ref(".info/serverTimeOffset").on("value", s => { offset = s.val() || 0; });
+const serverNow = () => Date.now() + offset;
+const remaining = () => room && room.questionStart
+  ? QUESTION_MS - (serverNow() - room.questionStart) : QUESTION_MS;
+
+const $ = sel => document.querySelector(sel);
+const app = document.getElementById("app");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const playersOf = r => (r && r.players) ? r.players : {};
+const answersOf = (r, q) => (r && r.answers && r.answers[q]) ? r.answers[q] : {};
+
+
+const bonusAnswersOf = r => (r && r.bonusAnswers) ? r.bonusAnswers : {};
+
+
+function getParam(){
+  const p = new URLSearchParams(location.search);
+  for (let i = 0; i < arguments.length; i++){
+    const v = p.get(arguments[i]);
+    if (v != null && v !== "") return v;
+  }
+  return "";
+}
+function cleanCode(v){
+  const s = String(v || "").replace(/\D/g, "").slice(0,4);
+  return /^\d{4}$/.test(s) ? s : "";
+}
+function basePageUrl(){
+  return location.href.split(/[?#]/)[0].replace(/index\.html?$/i, "");
+}
+function roomUrl(param){
+  const u = new URL(basePageUrl(), location.href);
+  u.search = "";
+  u.searchParams.set(param, code || "");
+  return u.toString();
+}
+function joinUrl(){ return roomUrl("room"); }
+function displayUrl(){ return roomUrl("display"); }
+function prettyUrl(u){ return String(u || "").replace(/^https?:\/\//, ""); }
+function qrSrc(u){
+  return "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=14&data=" + encodeURIComponent(u);
+}
+function setModeClass(){
+  document.body.classList.toggle("display-mode", !!displayMode);
+  document.body.classList.toggle("control-mode", !!isHost && !displayMode);
+}
+function answerStats(qi){
+  const ans = Object.values(answersOf(room, qi));
+  const counts = [0,0,0,0];
+  ans.forEach(a => { if (a && a.choice >= 0 && a.choice <= 3) counts[a.choice]++; });
+  return {counts, total:ans.length, max:Math.max(0, counts[0], counts[1], counts[2], counts[3])};
+}
+function applyHeat(qi){
+  const stats = answerStats(qi);
+  document.querySelectorAll(".opt.heatopt").forEach(el => {
+    const i = +el.dataset.i;
+    const count = stats.counts[i] || 0;
+    const pct = stats.total ? Math.round(count / stats.total * 100) : 0;
+    const fill = el.querySelector(".heat");
+    const label = el.querySelector(".heat-label");
+    if (fill) fill.style.width = pct + "%";
+    if (label) label.textContent = count + (count === 1 ? " pick" : " picks");
+    el.classList.toggle("hotmax", stats.max > 0 && count === stats.max);
+  });
+}
+function distRows(qi, q){
+  const stats = answerStats(qi);
+  const maxc = Math.max(1, stats.total);
+  const KC = ["var(--orange)","var(--slate)","var(--cocoa-mid)","var(--teal)"];
+  return '<div class="dist">' + stats.counts.map((c, i) =>
+    '<div class="drow' + (i === q.ci ? " right" : "") + '">' +
+      '<span class="dkey" style="background:' + KC[i] + '">' + KEYS[i] + '</span>' +
+      '<span class="dtrack"><span class="dfill" style="width:' + Math.round(c/maxc*100) + '%;display:block"></span></span>' +
+      '<span class="dn">' + c + '</span></div>').join("") + '</div>';
+}
+
+
+function copyButton(label, value){
+  return '<button type="button" class="btn btn-ghost copybtn" data-copy="' + esc(value) + '">' + esc(label) + '</button>';
+}
+function wireCopyButtons(){
+  document.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      const value = btn.getAttribute("data-copy") || "";
+      const original = btn.textContent;
+      try {
+        if (navigator.clipboard && window.isSecureContext){
+          await navigator.clipboard.writeText(value);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus(); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = original; }, 1400);
+      } catch(e){
+        btn.textContent = "Copy failed";
+        setTimeout(() => { btn.textContent = original; }, 1600);
+      }
+    });
+  });
+}
+
+/* Drive image with graceful fallback: thumbnail -> lh3 mirror -> placeholder */
+function driveImg(id, alt, extra){
+  return '<div class="qimg-wrap ' + (extra || "") + '">' +
+    '<img src="https://drive.google.com/thumbnail?id=' + id + '&sz=w1200"' +
+    ' data-id="' + id + '" data-stage="0" alt="' + esc(alt) + '"' +
+    ' onerror="imgFallback(this)"></div>';
+}
+function barImage(bar, alt){
+  return driveImg(CROSS[bar], alt, "cross-img img-" + bar);
+}
+function wrapperImage(bar, alt){
+  return driveImg(WRAP[bar], alt, "wrapper-img img-" + bar);
+}
+window.imgFallback = function(img){
+  if (img.dataset.stage === "0"){
+    img.dataset.stage = "1";
+    img.src = "https://lh3.googleusercontent.com/d/" + img.dataset.id + "=w1200";
+  } else {
+    const d = document.createElement("div");
+    d.className = "img-missing";
+    d.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+      '<rect x="10" y="10" width="80" height="80" rx="14" fill="#5a3a26"/>' +
+      '<rect x="20" y="20" width="27" height="27" rx="5" fill="#7a5240"/>' +
+      '<rect x="53" y="20" width="27" height="27" rx="5" fill="#7a5240"/>' +
+      '<rect x="20" y="53" width="27" height="27" rx="5" fill="#7a5240"/>' +
+      '<rect x="53" y="53" width="27" height="27" rx="5" fill="#cf5736"/></svg>' +
+      '<span>Image unavailable — check Drive sharing</span>';
+    img.replaceWith(d);
+  }
+};
+function preloadQ(i){
+  const nq = QUESTIONS[i];
+  if (!nq || nq.kind !== "bar") return;
+  [CROSS[nq.bar], WRAP[nq.bar]].forEach(id => {
+    if (id){ const im = new Image(); im.src = "https://drive.google.com/thumbnail?id=" + id + "&sz=w1200"; }
+  });
+}
+
+/* ---------- session (survive a refresh mid-game) ---------- */
+const SKEY = "choctrivia_v1";
+const saveSession = () => { try { sessionStorage.setItem(SKEY, JSON.stringify({code, pid, myName, isHost})); } catch(e){} };
+const clearSession = () => { try { sessionStorage.removeItem(SKEY); } catch(e){} };
+const loadSession = () => { try { return JSON.parse(sessionStorage.getItem(SKEY) || "null"); } catch(e){ return null; } };
+
+/* ---------- shared chrome ---------- */
+const BAR_SVG = '<svg viewBox="0 0 100 100" aria-hidden="true">' +
+  '<rect x="8" y="8" width="84" height="84" rx="16" fill="#5a3a26"/>' +
+  '<rect x="19" y="19" width="28" height="28" rx="6" fill="#7a5240"/>' +
+  '<rect x="53" y="19" width="28" height="28" rx="6" fill="#7a5240"/>' +
+  '<rect x="19" y="53" width="28" height="28" rx="6" fill="#7a5240"/>' +
+  '<rect x="53" y="53" width="28" height="28" rx="6" fill="#cf5736"/></svg>';
+
+function topbar(){
+  let right = "";
+  if (code && displayMode){
+    right = '<span class="chip">LIVE ROOM <b>' + esc(code) + '</b></span>';
+  } else if (code && isHost){
+    right = '<span class="chip">HOST CONTROL <b>' + esc(code) + '</b></span>';
+  } else if (code && pid){
+    const me = playersOf(room)[pid];
+    const sc = me ? (me.score || 0) : 0;
+    right = '<span class="chip"><span class="dot"></span>' + esc(myName) + ' &nbsp;\u00b7&nbsp; ' + sc + '</span>';
+  }
+  return '<div class="topbar"><span class="brand">' + BAR_SVG + '<span>Choc Trivia</span></span>' + right + '</div>';
+}
+
+/* ============================ views ============================ */
+
+function viewHome(errMsg){
+  setModeClass();
+  document.title = "Chocolate Trivia \u00b7 Marketing Connections";
+  const prefill = cleanCode(getParam("room", "join", "code"));
+  app.innerHTML =
+    '<div class="home">' +
+      '<div class="mark">' + BAR_SVG + '</div>' +
+      '<div class="eyebrow">Marketing Connections</div>' +
+      '<h1 class="display">Chocolate Trivia</h1>' +
+      '<p class="sub">Guess the bar from its cross-section and race the clock on chocolate trivia \u2014 the fastest correct answers score the most.</p>' +
+      '<div class="card">' +
+        '<button id="hostBtn" class="btn btn-slate">Host a game</button>' +
+        '<div class="divider">or join one</div>' +
+        '<div class="field"><label for="codeIn">Room code</label>' +
+          '<input id="codeIn" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" value="' + esc(prefill) + '"></div>' +
+        '<div class="field"><label for="nameIn">Your name</label>' +
+          '<input id="nameIn" maxlength="18" placeholder="Player or team name" autocomplete="off"></div>' +
+        '<button id="joinBtn" class="btn btn-primary">Join game</button>' +
+        '<div class="err" id="joinErr">' + esc(errMsg || "") + '</div>' +
+      '</div>' +
+      '<div class="foot">Marketing Connections \u00b7 Avoya Travel Marketing</div>' +
+    '</div>';
+  const hb = $("#hostBtn"), jb = $("#joinBtn");
+  if (hb) hb.addEventListener("click", createRoom);
+  if (jb) jb.addEventListener("click", joinRoom);
+  const ci = $("#codeIn"), ni = $("#nameIn");
+  if (prefill && ni) ni.focus();
+  else if (ci) ci.focus();
+  if (ni) ni.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); });
+  if (ci) ci.addEventListener("keydown", e => { if (e.key === "Enter") joinRoom(); });
+}
+
+function playerChips(){
+  const ps = Object.entries(playersOf(room))
+    .sort((a,b) => (a[1].joinedAt||0) - (b[1].joinedAt||0));
+  return ps.map(p => '<span class="pchip">' + esc(p[1].name) + '</span>').join("");
+}
+
+function viewLobby(){
+  const n = Object.keys(playersOf(room)).length;
+  const url = (location.origin + location.pathname).replace(/index\.html?$/,"").replace(/^https?:\/\//,"");
+  if (isHost){
+    app.innerHTML = topbar() +
+      '<div class="lobby">' +
+        '<div class="eyebrow">Waiting room</div>' +
+        '<div class="code-ticket"><div class="lbl">Room code</div><div class="code">' + esc(code) + '</div></div>' +
+        '<div class="join-url">Join at ' + esc(url) + '</div>' +
+        '<div class="players-wrap">' +
+          '<div class="pcount" id="pcount">' + n + ' joined</div>' +
+          '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
+        '</div>' +
+        '<button id="startBtn" class="btn btn-primary" ' + (n < 1 ? "disabled" : "") + '>Start game</button>' +
+        '<div style="height:10px"></div>' +
+        '<button id="cancelBtn" class="btn btn-ghost">Cancel game</button>' +
+      '</div>';
+    const sb = $("#startBtn"), cb = $("#cancelBtn");
+    if (sb) sb.addEventListener("click", () => startQuestion(0));
+    if (cb) cb.addEventListener("click", () => { if (roomRef) roomRef.remove(); });
+  } else {
+    app.innerHTML = topbar() +
+      '<div class="lobby">' +
+        '<div class="eyebrow">Waiting room</div>' +
+        '<h1 class="display" style="font-size:clamp(1.6rem,6vw,2.2rem)">You\u2019re in, ' + esc(myName) + '!</h1>' +
+        '<p class="waitmsg pulse-dots">Waiting for the host to start</p>' +
+        '<div class="players-wrap">' +
+          '<div class="pcount" id="pcount">' + n + ' joined</div>' +
+          '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
+        '</div>' +
+      '</div>';
+  }
+}
+
+function optRows(q, opts){
+  opts = opts || {};
+  const qi = opts.qi == null ? (room ? room.currentQ : -1) : opts.qi;
+  const stats = opts.heat ? answerStats(qi) : null;
+  return '<div class="opts">' + q.opts.map((t, i) => {
+    let cls = "opt", tail = "", heat = "", heatLabel = "";
+    if (opts.reveal){
+      if (i === q.ci){ cls += " correct"; tail = '<span class="tail">Correct</span>'; }
+      else if (opts.picked === i){ cls += " wrongpick"; tail = '<span class="tail">Your pick</span>'; }
+      else cls += " faded";
+    } else if (opts.picked >= 0){
+      cls += (i === opts.picked) ? " picked" : " faded";
+    }
+    if (opts.heat && stats){
+      const count = stats.counts[i] || 0;
+      const pct = stats.total ? Math.round(count / stats.total * 100) : 0;
+      cls += " heatopt" + (stats.max > 0 && count === stats.max ? " hotmax" : "");
+      heat = '<span class="heat" style="width:' + pct + '%"></span>';
+      heatLabel = '<span class="heat-label">' + count + (count === 1 ? ' pick' : ' picks') + '</span>';
+    }
+    const inner = heat + '<span class="key">' + KEYS[i] + '</span><span class="otext">' + esc(t) + '</span>' + heatLabel + tail;
+    return opts.clickable
+      ? '<button class="' + cls + '" data-i="' + i + '" ' + (opts.picked >= 0 ? "disabled" : "") + '>' + inner + '</button>'
+      : '<div class="' + cls + '" data-i="' + i + '">' + inner + '</div>';
+  }).join("") + '</div>';
+}
+
+function whoInChips(){
+  const ans = answersOf(room, room.currentQ);
+  return Object.values(ans).map(a => '<span>' + esc(a.name || "?") + '</span>').join("");
+}
+
+
+function normalizeBonusChoice(v){
+  return String(v || "").trim().replace(/\s+/g, " ").slice(0, 36);
+}
+function bonusStats(){
+  const answers = Object.values(bonusAnswersOf(room));
+  const counts = {};
+  answers.forEach(a => {
+    const choice = normalizeBonusChoice((a && a.choice) || (Array.isArray(a && a.choices) ? a.choices[0] : ""));
+    if (choice) counts[choice] = (counts[choice] || 0) + 1;
+  });
+  const order = name => {
+    const i = BONUS_CANDIES.indexOf(name);
+    return i < 0 ? 999 : i;
+  };
+  const rows = Object.entries(counts)
+    .map(([name, count]) => ({name, count}))
+    .sort((a,b) => b.count - a.count || order(a.name) - order(b.name) || a.name.localeCompare(b.name));
+  return {
+    rows,
+    submitted: answers.length,
+    players: Object.keys(playersOf(room)).length,
+    votes: rows.reduce((sum, r) => sum + r.count, 0),
+    max: rows.length ? rows[0].count : 0
+  };
+}
+function bonusSubmittedChips(){
+  return Object.values(bonusAnswersOf(room)).map(a => '<span>' + esc((a && a.name) || "?") + '</span>').join("");
+}
+function pollResultsHtml(mode){
+  const stats = bonusStats();
+  const label = stats.submitted + ' of ' + stats.players + ' voted';
+  if (!stats.rows.length){
+    return '<section class="favorites-wrap ' + esc(mode || "live") + '">' +
+      '<div class="favorites-head"><div><div class="eyebrow">Fan favorite</div>' +
+      '<div class="favorites-title">Favorite chocolate candy</div>' +
+      '<div class="favorites-sub">' + esc(label) + '</div></div></div>' +
+      '<div class="favorites-empty">The candy winner will appear here once votes come in.</div>' +
+    '</section>';
+  }
+  const limit = mode === "final" || mode === "display" ? 8 : 5;
+  const topCount = stats.rows[0].count;
+  const winners = stats.rows.filter(r => r.count === topCount).map(r => r.name);
+  const winnerText = winners.slice(0, 3).join(" + ") + (winners.length > 3 ? " + " + (winners.length - 3) + " more" : "");
+  const winnerLabel = winners.length > 1 ? "Candy poll tie" : "Candy poll winner";
+  const pct = stats.submitted ? Math.round(topCount / stats.submitted * 100) : 0;
+  const rows = stats.rows.slice(0, limit).map((r, i) => {
+    const width = stats.max ? Math.max(8, Math.round(r.count / stats.max * 100)) : 0;
+    return '<div class="fav-row">' +
+      '<span class="fav-rank">' + (i + 1) + '</span>' +
+      '<div class="fav-main"><div class="fav-label"><span class="fav-name">' + esc(r.name) + '</span></div>' +
+      '<div class="fav-track"><span class="fav-fill" style="width:' + width + '%"></span></div></div>' +
+      '<span class="fav-count">' + r.count + '</span>' +
+    '</div>';
+  }).join("");
+  return '<section class="favorites-wrap ' + esc(mode || "live") + '">' +
+    '<div class="favorites-head"><div><div class="eyebrow">Fan favorite</div>' +
+    '<div class="favorites-title">Favorite chocolate candy</div>' +
+    '<div class="favorites-sub">' + esc(label) + '</div></div></div>' +
+    '<div class="fan-fav"><div class="fan-badge">🍫</div><div><div class="flbl">' + winnerLabel + '</div>' +
+    '<div class="fan-name">' + esc(winnerText) + '</div>' +
+    '<div class="fan-score">' + topCount + (topCount === 1 ? ' vote' : ' votes') + ' · ' + pct + '% of voters</div></div></div>' +
+    '<div class="favorite-bars">' + rows + '</div>' +
+  '</section>';
+}
+function updateBonusLive(){
+  const stats = bonusStats();
+  const bc = $("#bonusCount"), bw = $("#bonusWho"), br = $("#bonusResults");
+  if (bc) bc.textContent = stats.submitted + " of " + stats.players + " voted";
+  if (bw) bw.innerHTML = bonusSubmittedChips();
+  if (br) br.innerHTML = pollResultsHtml(br.getAttribute("data-mode") || "live");
+}
+function updateBonusSelection(){
+  const count = $("#bonusPickCount"), submit = $("#bonusSubmit");
+  const choice = localBonusChoices[0] || "";
+  document.querySelectorAll(".bonus-choice").forEach(btn => {
+    const candy = btn.getAttribute("data-candy") || "";
+    btn.classList.toggle("selected", candy === choice);
+  });
+  if (count) count.textContent = choice ? "Selected: " + choice : "Choose one favorite";
+  if (submit) submit.disabled = !choice;
+}
+function toggleBonusChoice(candy){
+  localBonusChoices = (localBonusChoices[0] === candy) ? [] : [candy];
+  updateBonusSelection();
+}
+function submitBonus(){
+  if (!pid || !room || room.state !== "bonus") return;
+  const err = $("#bonusErr"), btn = $("#bonusSubmit");
+  const choice = normalizeBonusChoice(localBonusChoices[0] || "");
+  if (!choice){
+    if (err) err.textContent = "Choose one favorite chocolate candy.";
+    return;
+  }
+  if (btn){ btn.disabled = true; btn.textContent = "Saving…"; }
+  db.ref(ROOT + "/" + code + "/bonusAnswers/" + pid).set({
+    choice,
+    choices: [choice],
+    name: myName,
+    submittedAt: TS
+  }).then(() => {
+    const slot = $("#bonusFormSlot");
+    if (slot) slot.innerHTML = '<div class="lockbanner">Vote saved<small>The crowd favorite will show up on the final leaderboard.</small></div>';
+  }).catch(() => {
+    if (btn){ btn.disabled = false; btn.textContent = "Submit vote"; }
+    if (err) err.textContent = "Couldn’t save that yet — check your connection.";
+  });
+}
+function startBonus(){
+  if (!isHost || displayMode || !roomRef) return;
+  revealQueued = false;
+  roomRef.update({state:"bonus", bonusStartedAt:TS});
+}
+
+
+function viewDisplayLobby(){
+  document.title = "Chocolate Trivia \u00b7 Shared Screen";
+  const n = Object.keys(playersOf(room)).length;
+  const jl = joinUrl();
+  app.innerHTML = topbar() +
+    '<section class="share-hero">' +
+      '<div class="eyebrow">Marketing Connections presents</div>' +
+      '<h1 class="display">Chocolate Trivia</h1>' +
+      '<p class="sub">Scan the QR code, enter your name, and get ready to play from your phone or computer.</p>' +
+      '<div class="share-grid">' +
+        '<div class="qr-card">' +
+          '<img src="' + esc(qrSrc(jl)) + '" alt="QR code to join room ' + esc(code) + '">' +
+          '<div class="qr-caption">Scan to join</div>' +
+        '</div>' +
+        '<div class="join-card">' +
+          '<div class="eyebrow slate">Room code</div>' +
+          '<div class="big-code">' + esc(code) + '</div>' +
+          '<div class="eyebrow slate" style="margin-top:18px">Join link</div>' +
+          '<div class="linkline">' + esc(prettyUrl(jl)) + '</div>' +
+          '<div class="share-players">' +
+            '<div class="pcount" id="pcount">' + n + ' joined</div>' +
+            '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+}
+
+function viewDisplayQuestion(){
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  document.title = "Chocolate Trivia \u00b7 Question " + (qi + 1);
+  const total = Object.keys(playersOf(room)).length;
+  const got = Object.keys(answersOf(room, qi)).length;
+  const head =
+    '<div class="qhead"><span class="qnum">Question <b>' + (qi+1) + '</b> / ' + QUESTIONS.length + '</span>' +
+    '<span class="tnum" id="tnum">' + Math.ceil(Math.max(0,remaining())/1000) + '</span></div>' +
+    '<div class="tbar-track"><div class="tbar" id="tbar"></div></div>';
+  const img = q.kind === "bar" ? barImage(q.bar, "Mystery candy bar cross-section") : "";
+  const hint = '<div class="hint" id="hint"><span class="hlbl">Hint</span>' + esc(q.hint) + '</div>';
+  app.innerHTML = topbar() +
+    '<section class="display-stage">' + head + img +
+      '<div class="qtext">' + esc(q.q) + '</div>' + hint +
+      optRows(q, {clickable:false, picked:-1, reveal:false, heat:true, qi}) +
+      '<div class="heatlegend">Live answer heat map</div>' +
+      '<div class="statusline" style="justify-content:center">' +
+        '<span class="qnum" id="ansCount">' + got + ' of ' + total + ' locked in</span>' +
+      '</div>' +
+    '</section>';
+  startTick();
+}
+
+
+function viewDisplayBonus(){
+  document.title = "Chocolate Trivia · Bonus Poll";
+  const stats = bonusStats();
+  app.innerHTML = topbar() +
+    '<section class="display-stage">' +
+      '<div class="bonus-card">' +
+        '<div class="eyebrow">Bonus poll</div>' +
+        '<h1 class="display">What is everyone&rsquo;s favorite chocolate candy?</h1>' +
+        '<p class="bonus-prompt">Players choose one from the list. No points — just a clean crowd favorite for the final leaderboard.</p>' +
+        '<div class="bonus-countline" id="bonusCount">' + stats.submitted + ' of ' + stats.players + ' voted</div>' +
+      '</div>' +
+      '<div id="bonusResults" data-mode="display">' + pollResultsHtml("display") + '</div>' +
+    '</section>';
+}
+function viewHostBonus(){
+  document.title = "Chocolate Trivia · Host Controls";
+  const stats = bonusStats();
+  app.innerHTML = topbar() +
+    '<section class="host-console">' +
+      '<div class="eyebrow">Bonus poll</div>' +
+      '<h1 class="display">Favorite chocolate candy</h1>' +
+      '<div class="control-split">' +
+        '<div class="control-card">' +
+          '<div class="bonus-countline" id="bonusCount">' + stats.submitted + ' of ' + stats.players + ' voted</div>' +
+          '<div class="whoin" id="bonusWho">' + bonusSubmittedChips() + '</div>' +
+          '<div id="bonusResults" data-mode="host">' + pollResultsHtml("host") + '</div>' +
+        '</div>' +
+        '<div class="control-card">' +
+          '<div class="eyebrow slate">Next step</div>' +
+          '<div class="answer-note">This is a non-scored, one-choice poll. The final leaderboard will show the winning candy in a clean fan-favorite card.</div>' +
+          '<button id="finalBtn" class="btn btn-primary">Show final leaderboard</button>' +
+          '<a class="btn btn-slate" href="' + esc(displayUrl()) + '" target="_blank" rel="noopener">Open shared screen</a>' +
+          '<p class="mini-note">You can move on even if not everyone votes.</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  const fb = $("#finalBtn");
+  if (fb) fb.addEventListener("click", () => roomRef.update({state:"final"}));
+}
+function viewPlayerBonus(){
+  document.title = "Chocolate Trivia · Bonus Poll";
+  const mine = pid ? bonusAnswersOf(room)[pid] : null;
+  const savedChoice = normalizeBonusChoice((mine && mine.choice) || (Array.isArray(mine && mine.choices) ? mine.choices[0] : ""));
+  localBonusChoices = mine ? (savedChoice ? [savedChoice] : []) : localBonusChoices.slice(0, 1);
+  const buttons = BONUS_CANDIES.map(c =>
+    '<button type="button" class="bonus-choice' + (localBonusChoices.indexOf(c) >= 0 ? ' selected' : '') + '" data-candy="' + esc(c) + '">' + esc(c) + '</button>'
+  ).join("");
+  const form = mine
+    ? '<div class="lockbanner">Vote saved<small>The crowd favorite will show up on the final leaderboard.</small></div>'
+    : '<div class="bonus-grid">' + buttons + '</div>' +
+      '<div class="bonus-countline" id="bonusPickCount">' + (localBonusChoices[0] ? 'Selected: ' + esc(localBonusChoices[0]) : 'Choose one favorite') + '</div>' +
+      '<button id="bonusSubmit" class="btn btn-primary" disabled>Submit vote</button>' +
+      '<div class="err" id="bonusErr"></div>';
+  app.innerHTML = topbar() +
+    '<div class="bonus-card" id="bonusFormSlot">' +
+      '<div class="eyebrow">Bonus poll</div>' +
+      '<h1 class="display">What is your favorite chocolate candy?</h1>' +
+      '<p class="bonus-prompt">Choose one from the list. No points — this picks the fan favorite on the final leaderboard.</p>' +
+      form +
+    '</div>' +
+    '<p class="waitmsg pulse-dots" style="text-align:center">Final leaderboard coming</p>';
+  if (!mine){
+    document.querySelectorAll(".bonus-choice").forEach(btn => btn.addEventListener("click", () => toggleBonusChoice(btn.getAttribute("data-candy") || "")));
+    const submit = $("#bonusSubmit");
+    if (submit) submit.addEventListener("click", submitBonus);
+    updateBonusSelection();
+  }
+}
+
+function viewHostLobby(){
+  document.title = "Chocolate Trivia \u00b7 Host Controls";
+  const n = Object.keys(playersOf(room)).length;
+  const jl = joinUrl(), dl = displayUrl();
+  app.innerHTML = topbar() +
+    '<section class="host-console">' +
+      '<div class="eyebrow">Host controls</div>' +
+      '<h1 class="display">Control room</h1>' +
+      '<p class="sub">Open the shared screen in a separate tab and share that tab on Teams. Keep this control screen private.</p>' +
+      '<div class="control-grid">' +
+        '<div class="control-card">' +
+          '<div class="eyebrow slate">Shared screen</div>' +
+          '<div class="qr-card" style="box-shadow:none;margin:12px 0 14px">' +
+            '<img src="' + esc(qrSrc(jl)) + '" alt="QR code to join room ' + esc(code) + '">' +
+            '<div class="qr-caption">Players scan this on the shared screen</div>' +
+          '</div>' +
+          '<a class="btn btn-slate" href="' + esc(dl) + '" target="_blank" rel="noopener">Open shared screen</a>' +
+          copyButton("Copy shared screen link", dl) +
+          copyButton("Copy player join link", jl) +
+          '<div class="screen-links">' +
+            '<div class="linkline"><b>Display:</b> ' + esc(prettyUrl(dl)) + '</div>' +
+            '<div class="linkline"><b>Join:</b> ' + esc(prettyUrl(jl)) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="control-card">' +
+          '<div class="eyebrow slate">Game lobby</div>' +
+          '<div class="code-ticket"><div class="lbl">Room code</div><div class="code">' + esc(code) + '</div></div>' +
+          '<button id="startBtn" class="btn btn-primary" ' + (n < 1 ? "disabled" : "") + '>Start game</button>' +
+          '<button id="cancelBtn" class="btn btn-ghost">Cancel game</button>' +
+          '<div class="players-wrap">' +
+            '<div class="pcount" id="pcount">' + n + ' joined</div>' +
+            '<div class="pchips" id="pchips">' + playerChips() + '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  const sb = $("#startBtn"), cb = $("#cancelBtn");
+  if (sb) sb.addEventListener("click", () => startQuestion(0));
+  if (cb) cb.addEventListener("click", () => { if (roomRef) roomRef.remove(); });
+  wireCopyButtons();
+}
+
+function viewHostQuestion(){
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  document.title = "Chocolate Trivia \u00b7 Host Controls";
+  const total = Object.keys(playersOf(room)).length;
+  const got = Object.keys(answersOf(room, qi)).length;
+  const head =
+    '<div class="qhead"><span class="qnum">Question <b>' + (qi+1) + '</b> / ' + QUESTIONS.length + '</span>' +
+    '<span class="tnum" id="tnum">' + Math.ceil(Math.max(0,remaining())/1000) + '</span></div>' +
+    '<div class="tbar-track"><div class="tbar" id="tbar"></div></div>';
+  const hint = '<div class="hint" id="hint"><span class="hlbl">Hint</span>' + esc(q.hint) + '</div>';
+  app.innerHTML = topbar() +
+    '<section class="host-console">' +
+      '<div class="eyebrow">Host controls</div>' +
+      '<h1 class="display">Question ' + (qi + 1) + '</h1>' +
+      '<div class="control-split">' +
+        '<div class="control-card">' + head +
+          '<div class="qtext">' + esc(q.q) + '</div>' + hint +
+          optRows(q, {clickable:false, picked:-1, reveal:false, heat:true, qi}) +
+          '<div class="heatlegend">Live answer heat map</div>' +
+          '<div class="statusline">' +
+            '<span class="qnum" id="ansCount">' + got + ' of ' + total + ' locked in</span>' +
+          '</div>' +
+          '<div class="whoin" id="whoin">' + whoInChips() + '</div>' +
+        '</div>' +
+        '<div class="control-card">' +
+          '<div class="eyebrow slate">Run the game</div>' +
+          '<div class="control-meta">' +
+            '<span><b>Shared screen:</b> shows timer, question, live heat map, reveal, and final leaderboard.</span>' +
+            '<span><b>Players:</b> answer on their own phones or computers.</span>' +
+          '</div>' +
+          '<button id="skipBtn" class="btn btn-primary">Reveal answer now</button>' +
+          '<button id="endBtn" class="btn btn-ghost">End game and show final leaderboard</button>' +
+          '<a class="btn btn-slate" href="' + esc(displayUrl()) + '" target="_blank" rel="noopener">Open shared screen</a>' +
+          '<p class="mini-note">The game will also auto-reveal when the timer ends or once everyone has answered.</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  const sk = $("#skipBtn"), eb = $("#endBtn");
+  if (sk) sk.addEventListener("click", doReveal);
+  if (eb) eb.addEventListener("click", () => roomRef.update({state:"final"}));
+  startTick();
+}
+
+function viewHostReveal(){
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  const answer = q.opts[q.ci];
+  const last = qi + 1 >= QUESTIONS.length;
+  const wrapRev = q.kind === "bar" && WRAP[q.bar]
+    ? '<div class="wrapreveal"><div class="rlbl">The wrapper</div>' + wrapperImage(q.bar, esc(answer) + " wrapper") + '</div>'
+    : "";
+  app.innerHTML = topbar() +
+    '<section class="host-console">' +
+      '<div class="eyebrow">Answer reveal</div>' +
+      '<h1 class="display">' + esc(answer) + '</h1>' +
+      '<div class="control-split">' +
+        '<div class="control-card">' +
+          (q.kind === "bar" ? barImage(q.bar, "Candy bar cross-section") : "") +
+          '<div class="qtext">' + esc(q.q) + '</div>' +
+          optRows(q, {clickable:false, picked:-1, reveal:true, heat:true, qi}) +
+          distRows(qi, q) +
+          '<div class="fact"><span class="flbl">Fun fact</span>' + esc(q.fact) + '</div>' +
+          wrapRev +
+        '</div>' +
+        '<div class="control-card">' +
+          '<div class="eyebrow slate">Next step</div>' +
+          '<div class="answer-note">Leaderboards are hidden between questions. Use the button below to continue; only the final leaderboard will be shown.</div>' +
+          '<button id="nextBtn" class="btn btn-primary">' + (last ? "Start favorite-candy poll" : "Next question") + '</button>' +
+          '<a class="btn btn-slate" href="' + esc(displayUrl()) + '" target="_blank" rel="noopener">Open shared screen</a>' +
+        '</div>' +
+      '</div>' +
+    '</section>';
+  const nb = $("#nextBtn");
+  if (nb) nb.addEventListener("click", () => last ? startBonus() : startQuestion(qi + 1));
+  preloadQ(qi + 1);
+}
+
+
+
+
+
+function viewHostControl(st){
+  if (st === "lobby") viewHostLobby();
+  else if (st === "question") viewHostQuestion();
+  else if (st === "reveal") viewHostReveal();
+  else if (st === "bonus") viewHostBonus();
+  else if (st === "final") viewFinal();
+  else viewHostLobby();
+}
+
+function viewDisplay(st){
+  if (st === "lobby") viewDisplayLobby();
+  else if (st === "question") viewDisplayQuestion();
+  else if (st === "reveal") viewReveal();
+  else if (st === "bonus") viewDisplayBonus();
+  else if (st === "final") viewFinal();
+  else viewDisplayLobby();
+}
+
+function viewQuestion(){
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  const head =
+    '<div class="qhead"><span class="qnum">Question <b>' + (qi+1) + '</b> / ' + QUESTIONS.length + '</span>' +
+    '<span class="tnum" id="tnum">' + Math.ceil(Math.max(0,remaining())/1000) + '</span></div>' +
+    '<div class="tbar-track"><div class="tbar" id="tbar"></div></div>';
+  const img = q.kind === "bar" ? barImage(q.bar, "Mystery candy bar cross-section") : "";
+  const hint =
+    '<div class="hint" id="hint"><span class="hlbl">Hint</span>' + esc(q.hint) + '</div>';
+  if (isHost && !displayMode){
+    const total = Object.keys(playersOf(room)).length;
+    const got = Object.keys(answersOf(room, qi)).length;
+    app.innerHTML = topbar() + head + img +
+      '<div class="qtext">' + esc(q.q) + '</div>' + hint +
+      optRows(q, {clickable:false, picked:-1, reveal:false}) +
+      '<div class="statusline">' +
+        '<span class="qnum" id="ansCount">' + got + ' of ' + total + ' locked in</span>' +
+        '<button id="skipBtn" class="btn btn-ghost skipbtn">Skip timer</button>' +
+      '</div>' +
+      '<div class="whoin" id="whoin">' + whoInChips() + '</div>';
+    const sk = $("#skipBtn");
+    if (sk) sk.addEventListener("click", doReveal);
+  } else {
+    app.innerHTML = topbar() + head + img +
+      '<div class="qtext">' + esc(q.q) + '</div>' + hint +
+      optRows(q, {clickable:true, picked:localPick, reveal:false}) +
+      '<div id="lockslot">' + (localPick >= 0
+        ? '<div class="lockbanner">Locked in \u2014 ' + KEYS[localPick] + '</div>' : "") + '</div>';
+    document.querySelectorAll("button.opt").forEach(b =>
+      b.addEventListener("click", () => pickAnswer(+b.dataset.i)));
+  }
+  startTick();
+}
+
+function viewReveal(){
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  const answer = q.opts[q.ci];
+  const mine = pid ? answersOf(room, qi)[pid] : null;
+  const last = qi + 1 >= QUESTIONS.length;
+  let banner = "";
+  if (!isHost && !displayMode){
+    if (!mine){
+      banner = '<div class="ptsbanner lose">Out of time<small>The answer was ' + esc(answer) + '</small></div>';
+    } else if ((mine.pts || 0) > 0){
+      banner = '<div class="ptsbanner win">+' + mine.pts + ' points<small>Nailed it \u2014 ' + esc(answer) + '</small></div>';
+    } else {
+      banner = '<div class="ptsbanner lose">Not quite<small>The answer was ' + esc(answer) + '</small></div>';
+    }
+  }
+  const img = q.kind === "bar" ? barImage(q.bar, "Candy bar cross-section") : "";
+  const wrapRev = q.kind === "bar" && WRAP[q.bar]
+    ? '<div class="wrapreveal"><div class="rlbl">The wrapper</div>' +
+      wrapperImage(q.bar, esc(answer) + " wrapper") + '</div>'
+    : "";
+  const dist = displayMode ? distRows(qi, q) : "";
+  const wait = displayMode
+    ? '<p class="waitmsg pulse-dots" style="text-align:center">Waiting for host controls</p>'
+    : '<p class="waitmsg pulse-dots" style="text-align:center">' + (last ? 'Bonus question coming' : 'Next question coming') + '</p>';
+  app.innerHTML = topbar() +
+    '<div class="qhead"><span class="qnum">Question <b>' + (qi+1) + '</b> / ' + QUESTIONS.length + '</span>' +
+    '<span class="eyebrow">Answer reveal</span></div>' +
+    banner + img +
+    '<div class="qtext">' + esc(q.q) + '</div>' +
+    optRows(q, {clickable:false, picked: mine ? mine.choice : -1, reveal:true, heat:displayMode, qi}) +
+    (displayMode ? '<div class="heatlegend">Answer heat map</div>' : '') +
+    '<div class="fact"><span class="flbl">Fun fact</span>' + esc(q.fact) + '</div>' +
+    wrapRev + dist + wait;
+  preloadQ(qi + 1);
+}
+
+function sortedPlayers(){
+  return Object.entries(playersOf(room))
+    .sort((a,b) => (b[1].score||0) - (a[1].score||0) || String(a[1].name).localeCompare(String(b[1].name)));
+}
+
+function viewBoard(){
+  // Compatibility for older rooms: the revised flow skips per-question leaderboards.
+  viewReveal();
+}
+
+function viewFinal(){
+  const sp = sortedPlayers();
+  const leader = sp[0];
+  const champion = leader
+    ? '<section class="champion-card"><div class="champion-medal">🏆</div><div>' +
+      '<div class="eyebrow">Champion</div><div class="champion-name">' + esc(leader[1].name) + '</div>' +
+      '<div class="champion-score">' + (leader[1].score || 0) + ' points</div></div></section>'
+    : '<section class="champion-card"><div class="champion-medal">🍫</div><div><div class="eyebrow">No players yet</div><div class="champion-name">Ready for next time</div></div></section>';
+  const rows = sp.map(([id, p], i) =>
+    '<div class="brow' + (i < 3 ? " top" + (i+1) : "") + (id === pid ? " me" : "") + '" style="animation-delay:' + (i*45) + 'ms">' +
+      '<span class="rank">' + (i+1) + '</span>' +
+      '<span class="bname">' + esc(p.name) + '</span>' +
+      '<span class="bscore" style="margin-left:auto">' + (p.score || 0) + '</span></div>').join("");
+  const favorites = pollResultsHtml("final");
+  const controls = isHost
+    ? '<button id="againBtn" class="btn btn-ghost">Host another game</button>'
+    : (displayMode ? '' : '<button id="exitBtn" class="btn btn-ghost">Exit</button>');
+  app.innerHTML = topbar() +
+    '<div class="finalwrap leaderboard-page">' +
+      '<section class="final-hero">' +
+        '<div class="eyebrow">Final results</div>' +
+        '<h1 class="display">That’s a wrap!</h1>' +
+        '<p class="sub">Thanks for playing — Marketing Connections.</p>' +
+      '</section>' +
+      '<div class="results-grid">' +
+        '<div>' + champion + favorites + '</div>' +
+        '<section class="leaderboard-card">' +
+          '<div class="favorites-head"><div><div class="eyebrow">Leaderboard</div>' +
+          '<div class="favorites-title">Final standings</div></div></div>' +
+          '<div class="board clean-board">' + rows + '</div>' +
+        '</section>' +
+      '</div>' +
+      '<div style="height:16px"></div>' + controls +
+    '</div>';
+  const ab = $("#againBtn"), eb = $("#exitBtn");
+  if (ab) ab.addEventListener("click", () => { clearSession(); location.reload(); });
+  if (eb) eb.addEventListener("click", () => leave());
+  dropConfetti();
+}
+
+function dropConfetti(){
+  if (confettiDone) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  confettiDone = true;
+  const c = document.createElement("div");
+  c.className = "confetti";
+  const glyphs = ["\ud83c\udf6b","\ud83c\udf6c","\ud83c\udf6d","\u2728"];
+  let html = "";
+  for (let i = 0; i < 44; i++){
+    html += '<span style="left:' + (Math.random()*100) + 'vw;' +
+      'font-size:' + (16 + Math.random()*14) + 'px;' +
+      'animation-duration:' + (3.5 + Math.random()*3) + 's;' +
+      'animation-delay:' + (Math.random()*2.2) + 's">' +
+      glyphs[i % glyphs.length] + '</span>';
+  }
+  c.innerHTML = html;
+  document.body.appendChild(c);
+  setTimeout(() => c.remove(), 9500);
+}
+
+/* ============================ game flow ============================ */
+
+async function createRoom(){
+  const btn = $("#hostBtn");
+  if (btn){ btn.disabled = true; btn.textContent = "Creating room\u2026"; }
+  try {
+    let c = null;
+    for (let i = 0; i < 25; i++){
+      const t = String(Math.floor(1000 + Math.random()*9000));
+      const snap = await db.ref(ROOT + "/" + t).once("value");
+      if (!snap.exists()){ c = t; break; }
+    }
+    if (!c) throw new Error("no code");
+    await db.ref(ROOT + "/" + c).set({createdAt:TS, state:"lobby", currentQ:-1, questionStart:0});
+    code = c; isHost = true; displayMode = false; pid = null; myName = null;
+    saveSession(); attachRoom();
+  } catch (e){
+    if (btn){ btn.disabled = false; btn.textContent = "Host a game"; }
+    const el = $("#joinErr");
+    if (el) el.textContent = "Couldn\u2019t reach the game server \u2014 check your connection.";
+  }
+}
+
+async function joinRoom(){
+  const errEl = $("#joinErr");
+  const c = ($("#codeIn") ? $("#codeIn").value : "").trim();
+  const n = ($("#nameIn") ? $("#nameIn").value : "").trim();
+  if (!/^\d{4}$/.test(c)){ if (errEl) errEl.textContent = "Enter the 4-digit room code."; return; }
+  if (!n){ if (errEl) errEl.textContent = "Add a name so the leaderboard knows you."; return; }
+  const btn = $("#joinBtn");
+  if (btn){ btn.disabled = true; btn.textContent = "Joining\u2026"; }
+  try {
+    const snap = await db.ref(ROOT + "/" + c).once("value");
+    const v = snap.val();
+    if (!v){ throw {msg:"Room not found \u2014 double-check the code."}; }
+    if (v.state === "final"){ throw {msg:"That game already ended."}; }
+    pid = "p" + Math.random().toString(36).slice(2, 9);
+    myName = n; isHost = false; displayMode = false; code = c;
+    await db.ref(ROOT + "/" + c + "/players/" + pid).set({name:n, score:0, joinedAt:TS});
+    saveSession(); attachRoom();
+  } catch (e){
+    if (btn){ btn.disabled = false; btn.textContent = "Join game"; }
+    if (errEl) errEl.textContent = (e && e.msg) ? e.msg : "Couldn\u2019t reach the game server \u2014 check your connection.";
+  }
+}
+
+function attachRoom(){
+  roomRef = db.ref(ROOT + "/" + code);
+  roomRef.on("value", snap => {
+    room = snap.val();
+    if (!room){ leave("Room closed."); return; }
+    renderRoom();
+  });
+}
+
+function leave(msg){
+  stopTick();
+  if (roomRef) roomRef.off();
+  roomRef = null; room = null; code = null; pid = null; myName = null; isHost = false; displayMode = false;
+  lastKey = ""; localPick = -1; localBonusChoices = []; confettiDone = false;
+  clearSession();
+  viewHome(msg);
+}
+
+function renderRoom(){
+  setModeClass();
+  const st = (room.state === "board") ? "reveal" : (room.state || "lobby");
+  const key = (displayMode ? "display" : (isHost ? "host" : "player")) + "|" + st + "|" + (room.currentQ == null ? -1 : room.currentQ);
+  if (key !== lastKey){
+    lastKey = key;
+    const mine = pid ? answersOf(room, room.currentQ)[pid] : null;
+    localPick = mine ? mine.choice : -1;
+    revealQueued = false;
+    stopTick();
+    if (isHost && !displayMode) viewHostControl(st);
+    else if (displayMode) viewDisplay(st);
+    else if (st === "lobby") viewLobby();
+    else if (st === "question") viewQuestion();
+    else if (st === "reveal") viewReveal();
+    else if (st === "bonus") viewPlayerBonus();
+    else if (st === "final") viewFinal();
+    else viewLobby();
+  } else {
+    incremental(st);
+  }
+}
+
+function incremental(st){
+  st = (st === "board") ? "reveal" : st;
+  if (st === "lobby"){
+    const n = Object.keys(playersOf(room)).length;
+    const pc = $("#pcount"), ch = $("#pchips"), sb = $("#startBtn");
+    if (pc) pc.textContent = n + " joined";
+    if (ch) ch.innerHTML = playerChips();
+    if (sb) sb.disabled = n < 1;
+  } else if (st === "question"){
+    const total = Object.keys(playersOf(room)).length;
+    const got = Object.keys(answersOf(room, room.currentQ)).length;
+    const ac = $("#ansCount"), wi = $("#whoin");
+    if (ac) ac.textContent = got + " of " + total + " locked in";
+    if (wi) wi.innerHTML = whoInChips();
+    applyHeat(room.currentQ);
+  } else if (st === "reveal"){
+    applyHeat(room.currentQ);
+  } else if (st === "bonus"){
+    updateBonusLive();
+  }
+}
+
+function startQuestion(i){
+  revealQueued = false;
+  roomRef.update({state:"question", currentQ:i, questionStart:TS});
+}
+
+function startTick(){
+  stopTick();
+  tick = setInterval(onTick, 100);
+  onTick();
+}
+function stopTick(){
+  if (tick){ clearInterval(tick); tick = null; }
+}
+function onTick(){
+  if (!room || room.state !== "question"){ stopTick(); return; }
+  const rem = Math.max(0, remaining());
+  const t = $("#tnum"), b = $("#tbar");
+  if (t){ t.textContent = Math.ceil(rem/1000); t.classList.toggle("low", rem <= 5000); }
+  if (b){ b.style.width = (rem/QUESTION_MS*100) + "%"; b.classList.toggle("low", rem <= 5000); }
+  if (rem <= HINT_AT_MS){ const h = $("#hint"); if (h) h.classList.add("show"); }
+  if (rem <= 0) document.querySelectorAll("button.opt").forEach(x => x.disabled = true);
+  if (isHost && !displayMode){
+    const total = Object.keys(playersOf(room)).length;
+    const got = Object.keys(answersOf(room, room.currentQ)).length;
+    if (rem <= 0){ doReveal(); return; }
+    if (total > 0 && got >= total && !revealQueued){
+      revealQueued = true;
+      setTimeout(() => { if (room && room.state === "question") doReveal(); }, 700);
+    }
+  }
+}
+
+function pickAnswer(i){
+  if (localPick >= 0 || !room || room.state !== "question" || !pid) return;
+  if (remaining() <= 0) return;
+  localPick = i;
+  const ms = Math.min(Math.max(0, serverNow() - room.questionStart), QUESTION_MS);
+  db.ref(ROOT + "/" + code + "/answers/" + room.currentQ + "/" + pid)
+    .set({choice:i, ms:ms, name:myName});
+  document.querySelectorAll("button.opt").forEach(btn => {
+    const bi = +btn.dataset.i;
+    btn.disabled = true;
+    btn.classList.toggle("picked", bi === i);
+    btn.classList.toggle("faded", bi !== i);
+  });
+  const slot = $("#lockslot");
+  if (slot) slot.innerHTML = '<div class="lockbanner">Locked in \u2014 ' + KEYS[i] +
+    '<small>answered in ' + (ms/1000).toFixed(1) + 's</small></div>';
+}
+
+
+
+
+function doReveal(){
+  if (!isHost || displayMode || !room || room.state !== "question") return;
+  stopTick();
+  const qi = room.currentQ, q = QUESTIONS[qi];
+  const ans = answersOf(room, qi);
+  const up = {state:"reveal"};
+  for (const id in ans){
+    const a = ans[id];
+    let pts = 0;
+    if (a.choice === q.ci){
+      const ms = Math.min(Math.max(a.ms || 0, 0), QUESTION_MS);
+      pts = Math.round(MAX_PTS - (ms/QUESTION_MS)*(MAX_PTS - MIN_PTS));
+    }
+    up["answers/" + qi + "/" + id + "/pts"] = pts;
+    if (pts > 0){
+      const cur = (playersOf(room)[id] && playersOf(room)[id].score) || 0;
+      up["players/" + id + "/score"] = cur + pts;
+    }
+  }
+  roomRef.update(up);
+}
+
+/* ============================ boot ============================ */
+
+(function boot(){
+  const displayCode = cleanCode(getParam("display", "screen"));
+  const requestedRoom = cleanCode(getParam("room", "join", "code"));
+  if (displayCode){
+    code = displayCode; pid = null; myName = null; isHost = false; displayMode = true;
+    setModeClass();
+    app.innerHTML = '<div class="home"><div class="mark" style="margin-top:26vh">' + BAR_SVG +
+      '</div><p class="sub pulse-dots">Opening shared screen for room ' + esc(code) + '</p></div>';
+    db.ref(ROOT + "/" + code).once("value").then(snap => {
+      if (snap.exists()) attachRoom();
+      else { code = null; displayMode = false; viewHome("Room not found \u2014 double-check the display link."); }
+    }).catch(() => {
+      code = null; displayMode = false; viewHome("Couldn\u2019t reach the game server \u2014 check your connection.");
+    });
+    return;
+  }
+  const s = loadSession();
+  if (s && s.code && (s.isHost || !requestedRoom || requestedRoom === s.code)){
+    code = s.code; pid = s.pid; myName = s.myName; isHost = !!s.isHost; displayMode = false;
+    setModeClass();
+    app.innerHTML = '<div class="home"><div class="mark" style="margin-top:26vh">' + BAR_SVG +
+      '</div><p class="sub pulse-dots">Rejoining room ' + esc(code) + '</p></div>';
+    db.ref(ROOT + "/" + code).once("value").then(snap => {
+      const v = snap.val();
+      const ok = v && (isHost || (v.players && pid && v.players[pid]));
+      if (ok) attachRoom();
+      else { code = null; pid = null; myName = null; isHost = false; clearSession(); viewHome(); }
+    }).catch(() => {
+      code = null; pid = null; myName = null; isHost = false; clearSession(); viewHome();
+    });
+  } else {
+    if (requestedRoom) clearSession();
+    viewHome();
+  }
+})();
+</script>
+</body>
+</html>
